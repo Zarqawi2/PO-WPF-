@@ -69,6 +69,16 @@ Alternate icon preview:
 
 ![PO Manager App Icon 256](docs/screenshots/app-icon-256-demo.png)
 
+UI gallery:
+
+![PO Manager UI 1](docs/screenshots/Screenshot%202026-02-15%20010639.png)
+![PO Manager UI 2](docs/screenshots/Screenshot%202026-02-15%20010652.png)
+![PO Manager UI 3](docs/screenshots/Screenshot%202026-02-15%20010707.png)
+![PO Manager UI 4](docs/screenshots/Screenshot%202026-02-15%20010712.png)
+![PO Manager UI 5](docs/screenshots/Screenshot%202026-02-15%20010729.png)
+![PO Manager UI 6](docs/screenshots/Screenshot%202026-02-15%20011001.png)
+![PO Manager UI 7](docs/screenshots/Screenshot%202026-02-15%20011441.png)
+
 ## First-run Automation (No manual .env)
 
 On startup:
