@@ -1,0 +1,474 @@
+<Window x:Class="POManager.Wpf.Views.ReportAdjustWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="PDF Theme Studio"
+        Width="700"
+        Height="560"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="PresetChipButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ToolbarSoftButtonStyle}">
+            <Setter Property="Padding" Value="14,7" />
+            <Setter Property="Margin" Value="0,0,10,10" />
+            <Setter Property="MinWidth" Value="132" />
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+
+        <Style x:Key="CompactHexColorTextBoxStyle"
+               TargetType="TextBox"
+               BasedOn="{StaticResource {x:Type TextBox}}">
+            <Setter Property="Width" Value="158" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="FontFamily" Value="Consolas" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+
+        <Style x:Key="ColorSwatchStyle" TargetType="Border">
+            <Setter Property="Width" Value="34" />
+            <Setter Property="Height" Value="24" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <TextBlock Text="PDF Theme Studio"
+                           FontSize="24"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,10" />
+
+                <Border Margin="0,0,0,12"
+                        Padding="12,10"
+                        CornerRadius="10"
+                        Background="{DynamicResource SubtlePanelBackgroundBrush}"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="1">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Left">
+                            <TextBlock Text="Quick preset applies full style (colors + spacing + typography)."
+                                       FontWeight="SemiBold" />
+                            <TextBlock Margin="0,2,0,0"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       Text="Use one-click themes below, then fine tune if needed." />
+                        </StackPanel>
+                        <Border DockPanel.Dock="Right"
+                                VerticalAlignment="Center"
+                                CornerRadius="12"
+                                Padding="10,4"
+                                BorderBrush="{DynamicResource InfoSoftBorderBrush}"
+                                BorderThickness="1"
+                                Background="{DynamicResource InfoSoftBackgroundBrush}">
+                            <TextBlock Text="{Binding SelectedPresetName, StringFormat=Current Theme: {0}}"
+                                       Foreground="{DynamicResource InfoSoftTextBrush}"
+                                       FontWeight="SemiBold" />
+                        </Border>
+                    </DockPanel>
+                </Border>
+
+                <TextBlock Text="Quick Design Presets" FontWeight="SemiBold" />
+                <WrapPanel Margin="0,8,0,14">
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Classic Navy"
+                            Background="#E9EEF8"
+                            BorderBrush="#93A7C7"
+                            Foreground="#122B4D"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="classic"
+                            ToolTip="Balanced corporate style." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Simple Clean"
+                            Background="#F6F6F6"
+                            BorderBrush="#B7B7B7"
+                            Foreground="#2A2A2A"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="simple"
+                            ToolTip="Most simple print-friendly style." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Royal Blue"
+                            Background="#E5F1FF"
+                            BorderBrush="#85B2E8"
+                            Foreground="#0E3A68"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="royal"
+                            ToolTip="High-contrast clean blue." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Emerald"
+                            Background="#E6F6EE"
+                            BorderBrush="#8FC7AA"
+                            Foreground="#146C43"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="emerald"
+                            ToolTip="Fresh green professional style." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Mono Gray"
+                            Background="#F0F1F2"
+                            BorderBrush="#ADB4BC"
+                            Foreground="#2C2F33"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="mono"
+                            ToolTip="Minimal monochrome print style." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Warm Ivory"
+                            Background="#FFF7EB"
+                            BorderBrush="#DDB889"
+                            Foreground="#5E442F"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="warm"
+                            ToolTip="Warm paper-like classic tone." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Midnight Pro"
+                            Background="#E8ECF6"
+                            BorderBrush="#8898B6"
+                            Foreground="#1B2538"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="midnight"
+                            ToolTip="Deep professional contrast." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Sunset Copper"
+                            Background="#FFF0EA"
+                            BorderBrush="#E4A08D"
+                            Foreground="#6C2F1E"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="sunset"
+                            ToolTip="Warm red-brown premium style." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Arctic Ice"
+                            Background="#EDF8FF"
+                            BorderBrush="#93C4DD"
+                            Foreground="#1B5069"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="arctic"
+                            ToolTip="Light cool modern palette." />
+                    <Button Style="{StaticResource PresetChipButtonStyle}"
+                            Content="Forest Gold"
+                            Background="#F1F8EC"
+                            BorderBrush="#A5B97A"
+                            Foreground="#3E5229"
+                            Command="{Binding ApplyPresetCommand}"
+                            CommandParameter="forest"
+                            ToolTip="Natural green-gold visual identity." />
+                </WrapPanel>
+
+                <TextBlock Text="Color Design (HEX: #RRGGBB)"
+                           FontWeight="SemiBold"
+                           Margin="0,0,0,2" />
+
+                <Grid Margin="0,6,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Paper Background" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding PaperBackgroundColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding PaperBackgroundColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Title Text Color" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding TitleTextColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding TitleTextColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Body Text Color" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding BodyTextColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding BodyTextColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Header Background" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding TableHeaderBackgroundColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding TableHeaderBackgroundColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Header Text Color" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding TableHeaderTextColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding TableHeaderTextColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Table Row Primary" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding TableRowPrimaryColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding TableRowPrimaryColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Table Row Alternate" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding TableRowAlternateColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding TableRowAlternateColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Table Border Color" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding TableBorderColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding TableBorderColor}" />
+                </Grid>
+
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="190" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="Signature Background" VerticalAlignment="Center" />
+                    <TextBox Grid.Column="1"
+                             Margin="8,0,0,0"
+                             Style="{StaticResource CompactHexColorTextBoxStyle}"
+                             Text="{Binding SignatureBackgroundColor, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Grid.Column="2"
+                            Margin="8,0,0,0"
+                            Style="{StaticResource ColorSwatchStyle}"
+                            Background="{Binding SignatureBackgroundColor}" />
+                </Grid>
+
+                <TextBlock Text="Preview Zoom (%)" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="70"
+                            Maximum="140"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding PreviewScalePercent, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding PreviewScalePercent, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="Logo Size (%)" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="50"
+                            Maximum="180"
+                            TickFrequency="5"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding LogoScalePercent, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding LogoScalePercent, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="Title Font Size" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="18"
+                            Maximum="34"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding TitleFontSize, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding TitleFontSize, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="To Field Width (px)" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="300"
+                            Maximum="600"
+                            TickFrequency="10"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding ToBoxWidth, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding ToBoxWidth, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="Item Row Height (px)" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="24"
+                            Maximum="52"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding ItemsRowHeight, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding ItemsRowHeight, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="Signature Row Height (px)" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="28"
+                            Maximum="70"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding SignatureRowHeight, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding SignatureRowHeight, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Text="PDF Page Margin (pt)" FontWeight="SemiBold" />
+                <Grid Margin="0,6,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="90" />
+                    </Grid.ColumnDefinitions>
+                    <Slider Grid.Column="0"
+                            Minimum="8"
+                            Maximum="40"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            Value="{Binding PdfPageMargin, UpdateSourceTrigger=PropertyChanged}" />
+                    <TextBox Grid.Column="1"
+                             Margin="10,0,0,0"
+                             Text="{Binding PdfPageMargin, StringFormat={}{0:F0}, UpdateSourceTrigger=PropertyChanged}" />
+                </Grid>
+
+                <TextBlock Margin="0,8,0,0"
+                           Text="{Binding StatusMessage}"
+                           Foreground="{DynamicResource DangerSoftTextBrush}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,12,0,0">
+            <Button Content="Reset Defaults"
+                    Style="{StaticResource ToolbarWarningButtonStyle}"
+                    Width="120"
+                    Margin="0,0,10,0"
+                    Command="{Binding ResetDefaultsCommand}" />
+            <Button Content="Cancel"
+                    Style="{StaticResource ToolbarSoftButtonStyle}"
+                    Width="90"
+                    Margin="0,0,10,0"
+                    Command="{Binding CancelCommand}" />
+            <Button Content="Apply"
+                    Style="{StaticResource ToolbarPrimaryButtonStyle}"
+                    Width="100"
+                    Command="{Binding SaveCommand}" />
+        </StackPanel>
+    </Grid>
+</Window>

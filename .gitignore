@@ -1,0 +1,35 @@
+# Build output
+**/bin/
+**/obj/
+
+# IDE / editor
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Runtime / local generated data
+artifacts/
+portable/
+logs/
+backup/
+exports/
+config/
+*.log
+*.backup
+*.tmp
+
+# Packaging output
+installer/*.msi
+installer/*.exe
+installer/*.wixpdb
+*.wixpdb
+*.msi
+
+# OS files
+Thumbs.db
+Desktop.ini
+

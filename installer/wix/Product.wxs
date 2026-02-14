@@ -1,0 +1,71 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+  <Package
+    Name="PO Manager"
+    Manufacturer="PO Manager"
+    Version="$(var.AppVersion)"
+    UpgradeCode="1BAF977D-62EB-4C46-A4B8-567D7BC3222D"
+    Language="1033"
+    Scope="perMachine"
+    InstallerVersion="500"
+    Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of PO Manager is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="POManagerArpIcon" SourceFile="$(var.IconPath)" />
+    <Property Id="ARPPRODUCTICON" Value="POManagerArpIcon" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="PO Manager" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="PROGRAMMENU_PO_MANAGER" Name="PO Manager" />
+    </StandardDirectory>
+    <StandardDirectory Id="DesktopFolder" />
+
+    <Feature Id="MainFeature" Title="PO Manager Core" Level="1" Display="hidden">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcutComponent" />
+    </Feature>
+    <Feature
+      Id="DesktopShortcutFeature"
+      Title="Desktop shortcut"
+      Description="Create a PO Manager shortcut on desktop."
+      Level="1">
+      <ComponentRef Id="DesktopShortcutComponent" />
+    </Feature>
+
+    <Component Id="StartMenuShortcutComponent" Directory="PROGRAMMENU_PO_MANAGER" Guid="*">
+      <Shortcut
+        Id="POManagerShortcut"
+        Name="PO Manager"
+        Description="PO Manager"
+        Target="[INSTALLFOLDER]POManager.Wpf.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="POManagerArpIcon" />
+      <RemoveFolder Id="RemoveProgramMenuFolder" On="uninstall" />
+      <RegistryValue Root="HKLM" Key="Software\POManager" Name="Installed" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcutComponent" Directory="DesktopFolder" Guid="*">
+      <Shortcut
+        Id="POManagerDesktopShortcut"
+        Name="PO Manager"
+        Description="PO Manager"
+        Target="[INSTALLFOLDER]POManager.Wpf.exe"
+        WorkingDirectory="INSTALLFOLDER"
+        Icon="POManagerArpIcon" />
+      <RegistryValue Root="HKLM" Key="Software\POManager" Name="DesktopShortcut" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <ui:WixUI Id="WixUI_FeatureTree" />
+    <Property Id="WIXUI_INSTALLDIR" Value="INSTALLFOLDER" />
+  </Package>
+
+  <Fragment>
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
+  </Fragment>
+</Wix>

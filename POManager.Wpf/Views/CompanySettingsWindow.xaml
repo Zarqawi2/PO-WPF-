@@ -1,0 +1,556 @@
+<Window x:Class="POManager.Wpf.Views.CompanySettingsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Setting"
+        Width="980"
+        Height="760"
+        MinWidth="900"
+        MinHeight="680"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Loaded="Window_Loaded">
+    <Window.Resources>
+        <Style x:Key="SettingsSectionCardStyle"
+               TargetType="Border"
+               BasedOn="{StaticResource CardBorderStyle}">
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBorderBrush}" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+        </Style>
+
+        <Style x:Key="SettingsSectionTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource HeadingTextBrush}" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <Style x:Key="SettingsHintTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+        </Style>
+
+        <Style x:Key="SettingsPillBorderStyle" TargetType="Border">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,3" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+            <Setter Property="Background" Value="{DynamicResource SubtlePanelAltBackgroundBrush}" />
+        </Style>
+
+        <Style x:Key="ThemeChipButtonBaseStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ToolbarSoftButtonStyle}">
+            <Setter Property="Padding" Value="12,4" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="MinWidth" Value="118" />
+            <Setter Property="MinHeight" Value="30" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+
+        <Style x:Key="PdfStudioButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ToolbarPrimaryButtonStyle}">
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="MinWidth" Value="170" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="SettingsUtilityOutlineButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ToolbarSoftButtonStyle}">
+            <Setter Property="Padding" Value="11,5" />
+            <Setter Property="MinWidth" Value="114" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <Style x:Key="SettingsBackupButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource SettingsUtilityOutlineButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessSoftTextBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftTextBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource SuccessSoftTextBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="SettingsRestoreButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource SettingsUtilityOutlineButtonStyle}">
+            <Setter Property="Background" Value="#FFF5E6" />
+            <Setter Property="BorderBrush" Value="#D5B788" />
+            <Setter Property="Foreground" Value="#6A4308" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F2BE62" />
+                    <Setter Property="BorderBrush" Value="#A36C16" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                    <Setter Property="Background" Value="#8A5808" />
+                    <Setter Property="Foreground" Value="White" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ThemeChipArcticButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ThemeChipButtonBaseStyle}">
+            <Setter Property="Background" Value="{DynamicResource InfoSoftBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InfoSoftBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource InfoSoftTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedThemeKey}" Value="arctic_blue">
+                    <Setter Property="Background" Value="{DynamicResource InfoBlueBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueDarkBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ThemeChipEmeraldButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ThemeChipButtonBaseStyle}">
+            <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource SuccessSoftTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedThemeKey}" Value="emerald_mint">
+                    <Setter Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ThemeChipWarmButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ThemeChipButtonBaseStyle}">
+            <Setter Property="Background" Value="{DynamicResource WarningSoftBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningSoftBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WarningSoftTextBrush}" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedThemeKey}" Value="warm_sand">
+                    <Setter Property="Background" Value="{DynamicResource WarningAmberBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource WarningAmberBrush}" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ThemeChipMidnightButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ThemeChipButtonBaseStyle}">
+            <Setter Property="Background" Value="#EEF3FA" />
+            <Setter Property="BorderBrush" Value="#A8BAD7" />
+            <Setter Property="Foreground" Value="#2A496F" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedThemeKey}" Value="midnight_slate">
+                    <Setter Property="Background" Value="#2E5F9E" />
+                    <Setter Property="BorderBrush" Value="#1F3F6B" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ThemeChipRoseButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource ThemeChipButtonBaseStyle}">
+            <Setter Property="Background" Value="#FFF4F8" />
+            <Setter Property="BorderBrush" Value="#DDB6C6" />
+            <Setter Property="Foreground" Value="#74415A" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedThemeKey}" Value="rose_quartz">
+                    <Setter Property="Background" Value="#B0527E" />
+                    <Setter Property="BorderBrush" Value="#80365A" />
+                    <Setter Property="Foreground" Value="White" />
+                    <Setter Property="FontWeight" Value="Bold" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0"
+                CornerRadius="12"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                Padding="16"
+                Background="{DynamicResource SubtlePanelBackgroundBrush}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Left">
+                    <TextBlock Text="Setting"
+                               FontSize="30"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource HeadingTextBrush}" />
+                    <TextBlock Margin="0,4,0,0"
+                               Text="Configure company profile, defaults, logo, and local admin PIN."
+                               FontSize="13"
+                               Foreground="{DynamicResource MutedTextBrush}" />
+                </StackPanel>
+
+                <StackPanel DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            VerticalAlignment="Top">
+                    <Border Style="{StaticResource SettingsPillBorderStyle}"
+                            Background="{DynamicResource InfoSoftBackgroundBrush}"
+                            BorderBrush="{DynamicResource InfoSoftBorderBrush}">
+                        <TextBlock Text="{Binding SelectedThemeName, StringFormat=Theme: {0}}"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource InfoSoftTextBrush}" />
+                    </Border>
+                    <Border Style="{StaticResource SettingsPillBorderStyle}"
+                            Background="{DynamicResource SuccessSoftBackgroundBrush}"
+                            BorderBrush="{DynamicResource SuccessSoftBorderBrush}"
+                            Margin="0">
+                        <TextBlock Text="Live Preview + Save to keep"
+                                   FontSize="12"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource SuccessSoftTextBrush}" />
+                    </Border>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="1"
+                Margin="0,12,0,0"
+                CornerRadius="10"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                Padding="10"
+                Background="{DynamicResource SubtlePanelBackgroundBrush}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <DockPanel Grid.Row="0">
+                    <TextBlock Text="Settings Theme"
+                               FontWeight="SemiBold"
+                               FontSize="13"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource HeadingTextBrush}"
+                               DockPanel.Dock="Left" />
+                    <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                        <Button Content="Arctic Blue"
+                                Style="{StaticResource ThemeChipArcticButtonStyle}"
+                                Command="{Binding SelectThemeCommand}"
+                                CommandParameter="arctic_blue" />
+                        <Button Content="Emerald Mint"
+                                Style="{StaticResource ThemeChipEmeraldButtonStyle}"
+                                Command="{Binding SelectThemeCommand}"
+                                CommandParameter="emerald_mint" />
+                        <Button Content="Warm Sand"
+                                Style="{StaticResource ThemeChipWarmButtonStyle}"
+                                Margin="0"
+                                Command="{Binding SelectThemeCommand}"
+                                CommandParameter="warm_sand" />
+                        <Button Content="Midnight Slate"
+                                Style="{StaticResource ThemeChipMidnightButtonStyle}"
+                                Margin="8,0,0,0"
+                                Command="{Binding SelectThemeCommand}"
+                                CommandParameter="midnight_slate" />
+                        <Button Content="Rose Quartz"
+                                Style="{StaticResource ThemeChipRoseButtonStyle}"
+                                Margin="8,0,0,0"
+                                Command="{Binding SelectThemeCommand}"
+                                CommandParameter="rose_quartz" />
+                    </WrapPanel>
+                </DockPanel>
+
+                <Border Grid.Row="1"
+                        Margin="0,10,0,0"
+                        Padding="10"
+                        CornerRadius="9"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="1"
+                        Background="{DynamicResource CardBackgroundBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="PDF Theme Studio"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource HeadingTextBrush}" />
+                            <TextBlock Margin="0,2,0,0"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       Text="Design report colors, spacing, and quick presets." />
+                        </StackPanel>
+
+                        <Border Grid.Column="1"
+                                Margin="14,0,12,0"
+                                Padding="9,4"
+                                CornerRadius="10"
+                                VerticalAlignment="Center"
+                                BorderBrush="{DynamicResource SuccessSoftBorderBrush}"
+                                BorderThickness="1"
+                                Background="{DynamicResource SuccessSoftBackgroundBrush}">
+                            <TextBlock Text="Most simple: Simple Clean"
+                                       Foreground="{DynamicResource SuccessSoftTextBrush}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold" />
+                        </Border>
+
+                        <Button Grid.Column="2"
+                                Content="Open PDF Theme"
+                                Style="{StaticResource PdfStudioButtonStyle}"
+                                Command="{Binding OpenPdfThemeStudioCommand}" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <ScrollViewer Grid.Row="2"
+                      Margin="0,12,0,0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="0.95*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0">
+                    <Border Style="{StaticResource SettingsSectionCardStyle}">
+                        <StackPanel>
+                            <Border Height="4"
+                                    CornerRadius="3"
+                                    Background="{DynamicResource InfoBlueBrush}"
+                                    Margin="0,0,0,12" />
+                            <TextBlock Text="Company Profile"
+                                       Style="{StaticResource SettingsSectionTitleStyle}" />
+
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,10,10">
+                                    <TextBlock Text="Company Name" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="Postal Code" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding PostalCode, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+
+                                <StackPanel Margin="0,0,10,10">
+                                    <TextBlock Text="Address 1" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Address1, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,10">
+                                    <TextBlock Text="Address 2" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding Address2, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <TextBlock Text="Address 3" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding Address3, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsSectionCardStyle}" Background="{DynamicResource SubtlePanelBackgroundBrush}">
+                        <StackPanel>
+                            <Border Height="4"
+                                    CornerRadius="3"
+                                    Background="{DynamicResource SuccessGreenBrush}"
+                                    Margin="0,0,0,12" />
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="Lists and Standards"
+                                           Style="{StaticResource SettingsSectionTitleStyle}"
+                                           DockPanel.Dock="Left" />
+                                <Button Content="Normalize Lists"
+                                        Style="{StaticResource ToolbarInfoButtonStyle}"
+                                        DockPanel.Dock="Right"
+                                        Padding="10,4"
+                                        Command="{Binding NormalizeListsCommand}" />
+                            </DockPanel>
+
+                            <TextBlock Text="Units (comma-separated)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding UnitsCsv, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Margin="0,4,0,10"
+                                       Style="{StaticResource SettingsHintTextStyle}"
+                                       Text="Tip: use short units like PCS, SET, BOX, KG, M, L" />
+
+                            <TextBlock Text="Managers (comma-separated)" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding ManagersCsv, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1">
+                    <Border Style="{StaticResource SettingsSectionCardStyle}" Background="{DynamicResource CardBackgroundBrush}">
+                        <StackPanel>
+                            <Border Height="4"
+                                    CornerRadius="3"
+                                    Background="{DynamicResource InfoBlueBrush}"
+                                    Margin="0,0,0,12" />
+                            <TextBlock Text="Branding and Logo"
+                                       Style="{StaticResource SettingsSectionTitleStyle}" />
+
+                            <TextBlock Text="Logo Path" Margin="0,0,0,4" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Text="{Binding LogoPath, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="1"
+                                        Margin="8,0,0,0"
+                                        Content="Browse"
+                                        Style="{StaticResource ToolbarInfoButtonStyle}"
+                                        Padding="10,5"
+                                        Command="{Binding BrowseLogoCommand}" />
+                                <Button Grid.Column="2"
+                                        Margin="8,0,0,0"
+                                        Content="Clear"
+                                        Style="{StaticResource ToolbarDangerButtonStyle}"
+                                        Padding="10,5"
+                                        Command="{Binding ClearLogoCommand}" />
+                            </Grid>
+
+                            <Border BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="10"
+                                    Background="{DynamicResource SubtlePanelBackgroundBrush}"
+                                    Height="150">
+                                <Grid>
+                                    <Image Margin="16"
+                                           Stretch="Uniform"
+                                           Source="{Binding ResolvedLogoPath, Converter={StaticResource ImagePathConverter}}" />
+                                </Grid>
+                            </Border>
+                            <TextBlock Margin="0,6,0,0"
+                                       Style="{StaticResource SettingsHintTextStyle}"
+                                       Text="Preview is used in Live Preview and exported PDF." />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsSectionCardStyle}" Background="{DynamicResource CardBackgroundBrush}">
+                        <StackPanel>
+                            <Border Height="4"
+                                    CornerRadius="3"
+                                    Background="{DynamicResource WarningAmberBrush}"
+                                    Margin="0,0,0,12" />
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="Default PO Roles"
+                                           Style="{StaticResource SettingsSectionTitleStyle}"
+                                           DockPanel.Dock="Left" />
+                                <Button Content="Apply Defaults"
+                                        Style="{StaticResource ToolbarWarningButtonStyle}"
+                                        DockPanel.Dock="Right"
+                                        Padding="10,4"
+                                        Command="{Binding ApplyDefaultsCommand}" />
+                            </DockPanel>
+
+                            <TextBlock Text="Default Form Creator" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DefaultFormCreator, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                            <TextBlock Text="Default Production Manager" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DefaultProductionManager, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,8" />
+
+                            <TextBlock Text="Default Manager" Margin="0,0,0,4" />
+                            <TextBox Text="{Binding DefaultManager, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource SettingsSectionCardStyle}" Background="{DynamicResource SubtlePanelBackgroundBrush}">
+                        <StackPanel>
+                            <Border Height="4"
+                                    CornerRadius="3"
+                                    Background="{DynamicResource DangerRedBrush}"
+                                    Margin="0,0,0,12" />
+                            <TextBlock Text="Admin PIN (optional)"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource HeadingTextBrush}"
+                                       Margin="0,0,0,10" />
+
+                            <UniformGrid Columns="2">
+                                <StackPanel Margin="0,0,10,8">
+                                    <TextBlock Text="New PIN" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding NewAdminPin, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Margin="0,0,0,8">
+                                    <TextBlock Text="Confirm PIN" Margin="0,0,0,4" />
+                                    <TextBox Text="{Binding ConfirmAdminPin, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </UniformGrid>
+
+                            <CheckBox Content="Clear existing Admin PIN"
+                                      IsChecked="{Binding ClearAdminPin}" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+
+        <Border Grid.Row="3"
+                Margin="0,12,0,0"
+                CornerRadius="12"
+                BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                BorderThickness="1"
+                Padding="10"
+                Background="{DynamicResource CardBackgroundBrush}">
+            <DockPanel VerticalAlignment="Center">
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="{Binding StatusBrush}"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Margin="0,0,14,0" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <Button Content="Backup DB"
+                            Style="{StaticResource SettingsBackupButtonStyle}"
+                            Margin="0,0,10,0"
+                            Command="{Binding BackupDatabaseCommand}" />
+                    <Button Content="Restore DB"
+                            Style="{StaticResource SettingsRestoreButtonStyle}"
+                            Margin="0,0,10,0"
+                            Command="{Binding RestoreDatabaseCommand}" />
+                    <Button Content="Cancel"
+                            Style="{StaticResource ToolbarSoftButtonStyle}"
+                            Width="110"
+                            Margin="0,0,10,0"
+                            Command="{Binding CancelCommand}" />
+                    <Button Content="Save Setting"
+                            Style="{StaticResource ToolbarPrimaryButtonStyle}"
+                            Width="150"
+                            Command="{Binding SaveCommand}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</Window>
