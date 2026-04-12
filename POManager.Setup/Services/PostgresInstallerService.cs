@@ -16,6 +16,7 @@ public sealed class PostgresInstallerService(
         {
             var scriptPath = Path.Combine(Path.GetTempPath(), "pomanager-install-postgres.ps1");
             await File.WriteAllTextAsync(scriptPath, BuildScript(), cancellationToken);
+            var powershellPath = ResolvePowerShellPath();
 
             var bundledInstallerPath = configuration.Setup.BundledInstallerPath;
             var bundledArgument = string.IsNullOrWhiteSpace(bundledInstallerPath)
@@ -28,8 +29,8 @@ public sealed class PostgresInstallerService(
 
             var startInfo = new ProcessStartInfo
             {
-                FileName = "powershell",
-                Arguments = $"-NoProfile -ExecutionPolicy Bypass -File \"{scriptPath}\"{bundledArgument}{adminPasswordArgument}",
+                FileName = powershellPath,
+                Arguments = $"-NoLogo -NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File \"{scriptPath}\"{bundledArgument}{adminPasswordArgument}",
                 UseShellExecute = true,
                 Verb = "runas",
                 WindowStyle = ProcessWindowStyle.Hidden
@@ -56,6 +57,21 @@ public sealed class PostgresInstallerService(
             logger.LogError(exception, "Failed launching PostgreSQL setup.");
             return OperationResult.Failure($"PostgreSQL setup failed: {exception.Message}");
         }
+    }
+
+    private static string ResolvePowerShellPath()
+    {
+        var systemDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System);
+        if (!string.IsNullOrWhiteSpace(systemDirectory))
+        {
+            var fullPath = Path.Combine(systemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+            if (File.Exists(fullPath))
+            {
+                return fullPath;
+            }
+        }
+
+        return "powershell.exe";
     }
 
     private static string BuildScript()

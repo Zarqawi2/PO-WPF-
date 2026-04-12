@@ -237,34 +237,25 @@ public sealed class PurchaseOrderPdfDocument(
 
     private void ComposeSignatureSection(IContainer container)
     {
-        container.Table(table =>
+        container.Column(column =>
         {
-            table.ColumnsDefinition(columns =>
+            column.Spacing(6);
+
+            column.Item().Row(row =>
             {
-                columns.RelativeColumn(1.4f);
-                columns.RelativeColumn(1.6f);
+                row.RelativeItem().AlignCenter().Text("Form Creator").SemiBold();
+                row.RelativeItem().AlignCenter().Text("Production Manager").SemiBold();
+                row.RelativeItem().AlignCenter().Text("Production Manager 2").SemiBold();
+                row.RelativeItem().AlignCenter().Text("Manager").SemiBold();
             });
 
-            table.Cell().Element(SignatureCellStyle).Text(text =>
+            column.Item().MinHeight(SignatureRowHeight).Row(row =>
             {
-                text.Span("Form Creator: ");
-                text.Span(order.FormCreator).SemiBold();
+                row.RelativeItem().AlignCenter().Text(order.FormCreator).SemiBold();
+                row.RelativeItem().AlignCenter().Text(order.ProductionManager).SemiBold();
+                row.RelativeItem().AlignCenter().Text(order.SecondProductionManager).SemiBold();
+                row.RelativeItem().AlignCenter().Text(order.Manager).SemiBold();
             });
-            table.Cell().Element(SignatureCellStyle).Text(string.Empty);
-
-            table.Cell().Element(SignatureCellStyle).Text(text =>
-            {
-                text.Span("Production Manager: ");
-                text.Span(order.ProductionManager).SemiBold();
-            });
-            table.Cell().Element(SignatureCellStyle).Text(string.Empty);
-
-            table.Cell().Element(SignatureCellStyle).Text(text =>
-            {
-                text.Span("Manager: ");
-                text.Span(order.Manager).SemiBold();
-            });
-            table.Cell().Element(SignatureCellStyle).Text(string.Empty);
         });
     }
 
@@ -296,17 +287,6 @@ public sealed class PurchaseOrderPdfDocument(
             .Background(TableRowPrimaryColor)
             .Border(1)
             .BorderColor(TableBorderColor)
-            .PaddingVertical(8)
-            .PaddingHorizontal(4);
-    }
-
-    private IContainer SignatureCellStyle(IContainer container)
-    {
-        return container
-            .Background(SignatureBackgroundColor)
-            .Border(1)
-            .BorderColor(TableBorderColor)
-            .MinHeight(SignatureRowHeight)
             .PaddingVertical(8)
             .PaddingHorizontal(4);
     }

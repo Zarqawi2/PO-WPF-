@@ -13,6 +13,7 @@ using POManager.Wpf.Views;
 using Serilog;
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 
 namespace POManager.Wpf;
 
@@ -35,12 +36,16 @@ public partial class App : Application
             var themeService = host.Services.GetRequiredService<IThemeService>();
             themeService.ApplyTheme(bootstrap.Configuration.Appearance.Theme);
 
+            var appFontService = host.Services.GetRequiredService<IAppFontService>();
+            ApplyFontPreferences();
+
             var provisioningService = host.Services.GetRequiredService<IPostgresProvisioningService>();
             var provisioningResult = await provisioningService.EnsureProvisionedAsync();
 
             if (provisioningResult.State != POManager.Core.Models.ProvisioningState.Ready)
             {
                 var setupWindow = host.Services.GetRequiredService<SetupWizardWindow>();
+                ApplyFontPreferences(setupWindow);
                 var setupResult = setupWindow.ShowDialog();
 
                 if (setupResult != true)
@@ -69,9 +74,11 @@ public partial class App : Application
             await migrationService.SeedDefaultsAsync(bootstrap.Configuration.Setup.SeedSampleData);
 
             var window = host.Services.GetRequiredService<MainWindow>();
+            ApplyFontPreferences(window);
             ShutdownMode = ShutdownMode.OnMainWindowClose;
             MainWindow = window;
             window.Show();
+            ApplyFontPreferences();
         }
         catch (Exception exception)
         {
@@ -83,6 +90,28 @@ public partial class App : Application
 
             Shutdown(-1);
         }
+    }
+
+    private void ApplyFontPreferences(Window? window = null)
+    {
+        if (host is null)
+        {
+            return;
+        }
+
+        var configuration = host.Services.GetRequiredService<AppRuntimeConfiguration>();
+        var appFontService = host.Services.GetRequiredService<IAppFontService>();
+
+        appFontService.ApplyFontFamily(configuration.Appearance.FontFamily);
+        appFontService.ApplyFontSize(configuration.Appearance.FontSize);
+
+        if (window is null)
+        {
+            return;
+        }
+
+        window.FontFamily = new FontFamily(appFontService.CurrentFontFamily);
+        window.FontSize = appFontService.CurrentFontSize;
     }
 
     protected override async void OnExit(ExitEventArgs e)
@@ -124,6 +153,7 @@ public partial class App : Application
                 services.AddSingleton<IDialogService, DialogService>();
                 services.AddSingleton<IConfigurationPersistenceService, ConfigurationPersistenceService>();
                 services.AddSingleton<IThemeService, ThemeService>();
+                services.AddSingleton<IAppFontService, AppFontService>();
 
                 services.AddSingleton<MainWindowViewModel>();
                 services.AddSingleton<MainWindow>();

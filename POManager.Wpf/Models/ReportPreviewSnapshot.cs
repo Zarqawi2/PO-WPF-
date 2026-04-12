@@ -26,6 +26,8 @@ public sealed class ReportPreviewSnapshot
 
     public required string ProductionManager { get; init; }
 
+    public required string SecondProductionManager { get; init; }
+
     public required string Manager { get; init; }
 
     public required string ResolvedLogoPath { get; init; }
@@ -89,6 +91,9 @@ public sealed class ReportPreviewSnapshot
             PostalCode = order.PostalCode,
             FormCreator = order.FormCreator,
             ProductionManager = order.ProductionManager,
+            SecondProductionManager = string.IsNullOrWhiteSpace(order.SecondProductionManager)
+                ? order.ProductionManager
+                : order.SecondProductionManager,
             Manager = order.Manager,
             ResolvedLogoPath = logoPath,
             Items = order.Items.OrderBy(x => x.LineNo).ToList(),

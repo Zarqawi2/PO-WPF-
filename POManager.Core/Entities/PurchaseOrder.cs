@@ -1,3 +1,5 @@
+using POManager.Core.Constants;
+
 namespace POManager.Core.Entities;
 
 public sealed class PurchaseOrder
@@ -24,7 +26,11 @@ public sealed class PurchaseOrder
 
     public string ProductionManager { get; set; } = string.Empty;
 
+    public string SecondProductionManager { get; set; } = string.Empty;
+
     public string Manager { get; set; } = string.Empty;
+
+    public string FormStatus { get; set; } = PurchaseOrderStatuses.InProgress;
 
     public DateTime CreatedAtUtc { get; set; } = DateTime.UtcNow;
 

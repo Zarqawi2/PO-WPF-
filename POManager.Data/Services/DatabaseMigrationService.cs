@@ -40,7 +40,9 @@ public sealed class DatabaseMigrationService(
                 PostalCode = DefaultValues.PostalCode,
                 FormCreator = DefaultValues.DefaultManagers[0],
                 ProductionManager = DefaultValues.DefaultManagers[1],
+                SecondProductionManager = DefaultValues.DefaultManagers[1],
                 Manager = DefaultValues.DefaultManagers[2],
+                FormStatus = PurchaseOrderStatuses.InProgress,
                 Items =
                 [
                     new PurchaseOrderItem

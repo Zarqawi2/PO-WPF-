@@ -36,7 +36,7 @@
                         BorderThickness="1">
                     <TextBlock x:Name="BadgeText"
                                FontWeight="SemiBold"
-                               FontSize="12"
+                               FontSize="{DynamicResource AppFontSize}"
                                Text="INFO"
                                Foreground="{DynamicResource InfoSoftTextBrush}" />
                 </Border>
@@ -45,7 +45,7 @@
                            DockPanel.Dock="Right"
                            Margin="12,0,0,0"
                            VerticalAlignment="Center"
-                           FontSize="22"
+                           FontSize="{DynamicResource AppFontSizeTitle}"
                            FontWeight="SemiBold"
                            Foreground="{DynamicResource HeadingTextBrush}"
                            TextTrimming="CharacterEllipsis"
@@ -57,7 +57,7 @@
                           VerticalScrollBarVisibility="Auto">
                 <TextBlock x:Name="DialogMessageText"
                            TextWrapping="Wrap"
-                           FontSize="15"
+                           FontSize="{DynamicResource AppFontSizeLarge}"
                            Foreground="{DynamicResource AppTextBrush}"
                            LineHeight="24" />
             </ScrollViewer>
@@ -70,16 +70,38 @@
                     Padding="12">
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button x:Name="SecondaryButton"
+                            Tag="&#xE711;"
                             Content="Cancel"
                             Style="{StaticResource ToolbarSoftButtonStyle}"
                             Width="100"
                             Margin="0,0,10,0"
-                            Click="SecondaryButton_Click" />
+                            Click="SecondaryButton_Click">
+                        <Button.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}"
+                                               Text="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Tag}" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </Button.ContentTemplate>
+                    </Button>
                     <Button x:Name="PrimaryButton"
+                            Tag="&#xE73E;"
                             Content="OK"
                             Style="{StaticResource ToolbarPrimaryButtonStyle}"
                             Width="120"
-                            Click="PrimaryButton_Click" />
+                            Click="PrimaryButton_Click">
+                        <Button.ContentTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}"
+                                               Text="{Binding RelativeSource={RelativeSource AncestorType=Button}, Path=Tag}" />
+                                    <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </Button.ContentTemplate>
+                    </Button>
                 </StackPanel>
             </Border>
         </Grid>

@@ -155,6 +155,13 @@ namespace POManager.Data.Migrations
                         .HasColumnType("character varying(64)")
                         .HasColumnName("form_no");
 
+                    b.Property<string>("FormStatus")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasDefaultValue("In Progress")
+                        .HasColumnName("form_status");
+
                     b.Property<string>("Manager")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -177,6 +184,12 @@ namespace POManager.Data.Migrations
                         .HasColumnType("character varying(256)")
                         .HasColumnName("production_manager");
 
+                    b.Property<string>("SecondProductionManager")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)")
+                        .HasColumnName("second_production_manager");
+
                     b.Property<string>("ToName")
                         .IsRequired()
                         .HasMaxLength(256)
@@ -196,6 +209,8 @@ namespace POManager.Data.Migrations
                     b.ToTable("purchase_orders", null, t =>
                         {
                             t.HasCheckConstraint("ck_purchase_orders_form_no_not_empty", "length(trim(form_no)) > 0");
+
+                            t.HasCheckConstraint("ck_purchase_orders_form_status_valid", "form_status in ('In Progress', 'Completed')");
 
                             t.HasCheckConstraint("ck_purchase_orders_to_name_not_empty", "length(trim(to_name)) > 0");
                         });

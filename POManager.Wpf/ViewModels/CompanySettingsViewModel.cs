@@ -7,6 +7,7 @@ using POManager.Core.Entities;
 using POManager.Wpf.Models;
 using POManager.Wpf.Services;
 using System.IO;
+using System.Windows;
 using System.Windows.Media;
 
 namespace POManager.Wpf.ViewModels;
@@ -18,6 +19,7 @@ public partial class CompanySettingsViewModel(
     IConfigurationPersistenceService configurationPersistenceService,
     AppRuntimeConfiguration configuration,
     IThemeService themeService,
+    IAppFontService appFontService,
     BootstrappedEnvironment environment) : ObservableObject
 {
     private Guid id;
@@ -25,6 +27,10 @@ public partial class CompanySettingsViewModel(
     private bool initialized;
 
     private string loadedThemeKey = ThemeKeys.ArcticBlue;
+
+    private string loadedFontFamily = AppearanceDefaults.DefaultFontFamily;
+
+    private double loadedFontSize = AppearanceDefaults.DefaultFontSize;
 
     [ObservableProperty]
     private string companyName = DefaultValues.CompanyName;
@@ -78,12 +84,28 @@ public partial class CompanySettingsViewModel(
     private bool isBusy;
 
     [ObservableProperty]
+    private string autoBackupPath = string.Empty;
+
+    [ObservableProperty]
+    private bool enableAutoBackup = true;
+
+    [ObservableProperty]
     private string selectedThemeKey = ThemeKeys.ArcticBlue;
 
     [ObservableProperty]
     private string selectedThemeName = "Arctic Blue";
 
+    [ObservableProperty]
+    private string selectedFontFamily = AppearanceDefaults.DefaultFontFamily;
+
+    [ObservableProperty]
+    private double selectedFontSize = AppearanceDefaults.DefaultFontSize;
+
     public IReadOnlyList<ThemeDescriptor> ThemeOptions => themeService.AvailableThemes;
+
+    public IReadOnlyList<string> FontFamilyOptions => appFontService.AvailableFonts;
+
+    public IReadOnlyList<double> FontSizeOptions => appFontService.AvailableFontSizes;
 
     public string? ResolvedLogoPath
     {
@@ -123,12 +145,51 @@ public partial class CompanySettingsViewModel(
             : Brushes.SeaGreen;
     }
 
+    partial void OnSelectedFontFamilyChanged(string value)
+    {
+        if (!initialized)
+        {
+            return;
+        }
+
+        var normalized = appFontService.NormalizeFontFamily(value);
+        if (!string.Equals(value, normalized, StringComparison.Ordinal))
+        {
+            SelectedFontFamily = normalized;
+            return;
+        }
+
+        appFontService.ApplyFontFamily(normalized);
+        StatusMessage = $"Font preview: {normalized}.";
+    }
+
+    partial void OnSelectedFontSizeChanged(double value)
+    {
+        if (!initialized)
+        {
+            return;
+        }
+
+        var normalized = appFontService.NormalizeFontSize(value);
+        if (Math.Abs(value - normalized) > 0.001d)
+        {
+            SelectedFontSize = normalized;
+            return;
+        }
+
+        appFontService.ApplyFontSize(normalized);
+        StatusMessage = $"Font size preview: {normalized:0.#}.";
+    }
+
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
         if (initialized)
         {
             return;
         }
+
+        AutoBackupPath = environment.BackupDirectory;
+        EnableAutoBackup = configuration.Setup.EnableAutoBackup;
 
         var settings = await companySettingsService.GetAsync(cancellationToken);
         id = settings.Id;
@@ -149,7 +210,35 @@ public partial class CompanySettingsViewModel(
         SelectedThemeName = themeService.GetDescriptor(loadedThemeKey).Name;
         themeService.ApplyTheme(loadedThemeKey);
 
+        loadedFontFamily = appFontService.NormalizeFontFamily(configuration.Appearance.FontFamily);
+        SelectedFontFamily = loadedFontFamily;
+        appFontService.ApplyFontFamily(loadedFontFamily);
+
+        loadedFontSize = appFontService.NormalizeFontSize(configuration.Appearance.FontSize);
+        SelectedFontSize = loadedFontSize;
+        appFontService.ApplyFontSize(loadedFontSize);
+
         initialized = true;
+    }
+
+    [RelayCommand]
+    private void CopyAutoBackupPath()
+    {
+        if (string.IsNullOrWhiteSpace(AutoBackupPath))
+        {
+            StatusMessage = "Error: Auto backup path is empty.";
+            return;
+        }
+
+        try
+        {
+            Clipboard.SetText(AutoBackupPath);
+            StatusMessage = "Auto backup path copied.";
+        }
+        catch (Exception exception)
+        {
+            StatusMessage = $"Error: Failed to copy path: {exception.Message}";
+        }
     }
 
     [RelayCommand]
@@ -199,6 +288,8 @@ public partial class CompanySettingsViewModel(
         DefaultFormCreator = DefaultValues.DefaultManagers[0];
         DefaultProductionManager = DefaultValues.DefaultManagers[1];
         DefaultManager = DefaultValues.DefaultManagers[2];
+        SelectedFontFamily = appFontService.DefaultFontFamily;
+        SelectedFontSize = appFontService.DefaultFontSize;
         StatusMessage = "Default setting template applied.";
     }
 
@@ -358,12 +449,23 @@ public partial class CompanySettingsViewModel(
             }
 
             configuration.Appearance.Theme = themeService.NormalizeTheme(SelectedThemeKey);
+            configuration.Appearance.FontFamily = appFontService.NormalizeFontFamily(SelectedFontFamily);
+            configuration.Appearance.FontSize = appFontService.NormalizeFontSize(SelectedFontSize);
+            configuration.Setup.EnableAutoBackup = EnableAutoBackup;
             await configurationPersistenceService.SaveAsync(configuration, CancellationToken.None);
 
             loadedThemeKey = configuration.Appearance.Theme;
             SelectedThemeKey = loadedThemeKey;
             SelectedThemeName = themeService.GetDescriptor(loadedThemeKey).Name;
             themeService.ApplyTheme(loadedThemeKey);
+
+            loadedFontFamily = configuration.Appearance.FontFamily;
+            SelectedFontFamily = loadedFontFamily;
+            appFontService.ApplyFontFamily(loadedFontFamily);
+
+            loadedFontSize = configuration.Appearance.FontSize;
+            SelectedFontSize = loadedFontSize;
+            appFontService.ApplyFontSize(loadedFontSize);
 
             RequestClose?.Invoke(true);
         }
@@ -388,15 +490,28 @@ public partial class CompanySettingsViewModel(
     {
         var normalizedLoaded = themeService.NormalizeTheme(loadedThemeKey);
         var normalizedCurrent = themeService.NormalizeTheme(SelectedThemeKey);
-
-        if (string.Equals(normalizedLoaded, normalizedCurrent, StringComparison.OrdinalIgnoreCase))
+        if (!string.Equals(normalizedLoaded, normalizedCurrent, StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            SelectedThemeKey = normalizedLoaded;
+            SelectedThemeName = themeService.GetDescriptor(normalizedLoaded).Name;
+            themeService.ApplyTheme(normalizedLoaded);
         }
 
-        SelectedThemeKey = normalizedLoaded;
-        SelectedThemeName = themeService.GetDescriptor(normalizedLoaded).Name;
-        themeService.ApplyTheme(normalizedLoaded);
+        var normalizedLoadedFont = appFontService.NormalizeFontFamily(loadedFontFamily);
+        var normalizedCurrentFont = appFontService.NormalizeFontFamily(SelectedFontFamily);
+        if (!string.Equals(normalizedLoadedFont, normalizedCurrentFont, StringComparison.OrdinalIgnoreCase))
+        {
+            SelectedFontFamily = normalizedLoadedFont;
+            appFontService.ApplyFontFamily(normalizedLoadedFont);
+        }
+
+        var normalizedLoadedFontSize = appFontService.NormalizeFontSize(loadedFontSize);
+        var normalizedCurrentFontSize = appFontService.NormalizeFontSize(SelectedFontSize);
+        if (Math.Abs(normalizedLoadedFontSize - normalizedCurrentFontSize) > 0.001d)
+        {
+            SelectedFontSize = normalizedLoadedFontSize;
+            appFontService.ApplyFontSize(normalizedLoadedFontSize);
+        }
     }
 
     private bool Validate(out string message)

@@ -25,12 +25,46 @@ public partial class PurchaseOrderItemRowViewModel : ObservableObject
     [ObservableProperty]
     private string? planNumber;
 
+    [ObservableProperty]
+    private bool isDragging;
+
+    [ObservableProperty]
+    private bool isDragHolding;
+
+    [ObservableProperty]
+    private bool isDropTarget;
+
+    [ObservableProperty]
+    private bool hasValidationError;
+
+    partial void OnModelNoChanged(string? value)
+    {
+        HasValidationError = false;
+    }
+
+    partial void OnItemNameChanged(string value)
+    {
+        HasValidationError = false;
+    }
+
     partial void OnQtyChanged(int value)
     {
         if (value < 1)
         {
             Qty = 1;
         }
+
+        HasValidationError = false;
+    }
+
+    partial void OnUnitChanged(string value)
+    {
+        HasValidationError = false;
+    }
+
+    partial void OnPlanNumberChanged(string? value)
+    {
+        HasValidationError = false;
     }
 
     public PurchaseOrderItem ToEntity(Guid purchaseOrderId)

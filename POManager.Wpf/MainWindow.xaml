@@ -1,4 +1,4 @@
-<Window x:Class="POManager.Wpf.MainWindow"
+﻿<Window x:Class="POManager.Wpf.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -12,7 +12,10 @@
         MinHeight="680"
         WindowState="Maximized"
         WindowStartupLocation="CenterScreen"
-        Loaded="Window_Loaded">
+        AllowDrop="True"
+        Background="{DynamicResource SubtlePanelBackgroundBrush}"
+        Loaded="Window_Loaded"
+        PreviewMouseWheel="Window_PreviewMouseWheel">
     <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
@@ -25,9 +28,9 @@
                    BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
                 <Setter Property="Padding" Value="9,6" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
-                <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="Background" Value="{DynamicResource SubtlePanelAltBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource SurfaceBorderBrush}" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSizeMedium}" />
             </Style>
 
             <Style x:Key="SavedOrdersCellStyle"
@@ -36,7 +39,7 @@
                 <Setter Property="Padding" Value="6,4" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSizeMedium}" />
             </Style>
 
             <Style x:Key="SavedOrdersTextStyle" TargetType="TextBlock">
@@ -55,6 +58,25 @@
                    TargetType="DataGridCell"
                    BasedOn="{StaticResource SavedOrdersCellStyle}">
                 <Setter Property="Padding" Value="6,3" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsDragHolding}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource WarningSoftBorderBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueDarkBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding HasValidationError}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+                        <Setter Property="BorderThickness" Value="1.4" />
+                    </DataTrigger>
+                </Style.Triggers>
             </Style>
 
             <Style x:Key="ItemsGridTextStyle"
@@ -67,6 +89,7 @@
                 <Setter Property="Padding" Value="4,0" />
                 <Setter Property="MinHeight" Value="0" />
                 <Setter Property="Height" Value="26" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
                 <Setter Property="HorizontalContentAlignment" Value="Center" />
                 <Setter Property="VerticalContentAlignment" Value="Center" />
                 <Setter Property="TextAlignment" Value="Center" />
@@ -76,6 +99,25 @@
                     <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=IsSelected}" Value="True">
                         <Setter Property="Background" Value="{DynamicResource DataGridSelectionBackgroundBrush}" />
                         <Setter Property="BorderBrush" Value="{DynamicResource ControlHoverBorderBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsDragHolding}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource WarningSoftBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource WarningSoftBorderBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsDragging}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource InfoBlueBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueDarkBrush}" />
+                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsDropTarget}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding HasValidationError}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
                     </DataTrigger>
                 </Style.Triggers>
             </Style>
@@ -95,6 +137,104 @@
                         <Setter Property="Background" Value="{DynamicResource DataGridSelectionBackgroundBrush}" />
                         <Setter Property="BorderBrush" Value="{DynamicResource ControlHoverBorderBrush}" />
                     </DataTrigger>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsDragHolding}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource WarningSoftBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource WarningSoftBorderBrush}" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsDragging}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource InfoBlueBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueDarkBrush}" />
+                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=DataGridRow}, Path=DataContext.IsDropTarget}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding HasValidationError}" Value="True">
+                        <Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+
+            <Style x:Key="ItemsGridDeleteButtonStyle"
+                   TargetType="Button"
+                   BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+                <Setter Property="BorderThickness" Value="0" />
+                <Setter Property="Foreground" Value="{DynamicResource DangerSoftTextBrush}" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Margin" Value="0" />
+                <Setter Property="MinWidth" Value="30" />
+                <Setter Property="MinHeight" Value="30" />
+                <Setter Property="Width" Value="30" />
+                <Setter Property="Height" Value="30" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="ToolTip" Value="Delete row" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="ActionBorder"
+                                    CornerRadius="6"
+                                    Background="Transparent"
+                                    BorderBrush="Transparent"
+                                    BorderThickness="1">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center" />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ActionBorder" Property="Background" Value="{DynamicResource DangerSoftBackgroundBrush}" />
+                                    <Setter TargetName="ActionBorder" Property="BorderBrush" Value="{DynamicResource DangerSoftBorderBrush}" />
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="ActionBorder" Property="Background" Value="{DynamicResource DangerRedBrush}" />
+                                    <Setter Property="Foreground" Value="White" />
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="ActionBorder" Property="Opacity" Value="0.45" />
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <Style x:Key="ItemsGridRowStyle"
+                   TargetType="DataGridRow"
+                   BasedOn="{StaticResource {x:Type DataGridRow}}">
+                <Setter Property="BorderBrush" Value="{DynamicResource DataGridCellBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsDragHolding}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource WarningSoftBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource WarningAmberBrush}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Foreground" Value="{DynamicResource WarningSoftTextBrush}" />
+                        <Setter Property="Cursor" Value="SizeAll" />
+                    </DataTrigger>
+                    <DataTrigger Binding="{Binding IsDragging}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource InfoBlueBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueDarkBrush}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                        <Setter Property="Opacity" Value="0.95" />
+                        <Setter Property="Cursor" Value="SizeAll" />
+                    </DataTrigger>
+
+                    <DataTrigger Binding="{Binding IsDropTarget}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessGreenBrush}" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Foreground" Value="{DynamicResource SuccessSoftTextBrush}" />
+                        <Setter Property="FontWeight" Value="SemiBold" />
+                    </DataTrigger>
                 </Style.Triggers>
             </Style>
 
@@ -106,7 +246,7 @@
                 <Setter Property="MinWidth" Value="52" />
                 <Setter Property="MinHeight" Value="0" />
                 <Setter Property="Height" Value="30" />
-                <Setter Property="FontSize" Value="11" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSizeSmall}" />
                 <Setter Property="VerticalAlignment" Value="Center" />
             </Style>
 
@@ -117,7 +257,7 @@
                 <Setter Property="Margin" Value="6,0" />
                 <Setter Property="MinWidth" Value="124" />
                 <Setter Property="MinHeight" Value="38" />
-                <Setter Property="FontSize" Value="13" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSizeMedium}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="BorderThickness" Value="1.1" />
             </Style>
@@ -158,18 +298,16 @@
             <Style x:Key="MainTopSuccessButtonStyle"
                    TargetType="Button"
                    BasedOn="{StaticResource MainTopActionButtonBaseStyle}">
-                <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftBorderBrush}" />
-                <Setter Property="Foreground" Value="{DynamicResource SuccessSoftTextBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralSoftTextBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftTextBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource SuccessSoftTextBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -177,18 +315,16 @@
             <Style x:Key="MainTopWarningButtonStyle"
                    TargetType="Button"
                    BasedOn="{StaticResource MainTopActionButtonBaseStyle}">
-                <Setter Property="Background" Value="#FFF5E6" />
-                <Setter Property="BorderBrush" Value="#D5B788" />
-                <Setter Property="Foreground" Value="#6A4308" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralSoftTextBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#F2BE62" />
-                        <Setter Property="BorderBrush" Value="#A36C16" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="#8A5808" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -196,17 +332,16 @@
             <Style x:Key="MainTopInfoButtonStyle"
                    TargetType="Button"
                    BasedOn="{StaticResource MainTopActionButtonBaseStyle}">
-                <Setter Property="Background" Value="{DynamicResource InfoSoftBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="#355C9E" />
-                <Setter Property="Foreground" Value="#22477F" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralSoftTextBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#5E87D8" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="#355C9E" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -218,7 +353,7 @@
                 <Setter Property="Margin" Value="4,0" />
                 <Setter Property="MinWidth" Value="108" />
                 <Setter Property="MinHeight" Value="34" />
-                <Setter Property="FontSize" Value="12.5" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="BorderThickness" Value="1.1" />
             </Style>
@@ -226,18 +361,16 @@
             <Style x:Key="SectionActionAddButtonStyle"
                    TargetType="Button"
                    BasedOn="{StaticResource SectionActionButtonBaseStyle}">
-                <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftBorderBrush}" />
-                <Setter Property="Foreground" Value="{DynamicResource SuccessSoftTextBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralSoftTextBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftTextBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource SuccessSoftTextBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -245,18 +378,16 @@
             <Style x:Key="SectionActionRemoveButtonStyle"
                    TargetType="Button"
                    BasedOn="{StaticResource SectionActionButtonBaseStyle}">
-                <Setter Property="Background" Value="{DynamicResource DangerSoftBackgroundBrush}" />
-                <Setter Property="BorderBrush" Value="{DynamicResource DangerSoftBorderBrush}" />
-                <Setter Property="Foreground" Value="{DynamicResource DangerSoftTextBrush}" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralSoftTextBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource DangerRedBrush}" />
-                        <Setter Property="BorderBrush" Value="{DynamicResource DangerSoftTextBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="{DynamicResource DangerSoftTextBrush}" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
@@ -264,35 +395,107 @@
             <Style x:Key="SectionActionClearButtonStyle"
                    TargetType="Button"
                    BasedOn="{StaticResource SectionActionButtonBaseStyle}">
-                <Setter Property="Background" Value="#FFF5E6" />
-                <Setter Property="BorderBrush" Value="#D5B788" />
-                <Setter Property="Foreground" Value="#6A4308" />
+                <Setter Property="Background" Value="{DynamicResource NeutralSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                <Setter Property="Foreground" Value="{DynamicResource NeutralSoftTextBrush}" />
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#F2BE62" />
-                        <Setter Property="BorderBrush" Value="#A36C16" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
                     </Trigger>
                     <Trigger Property="IsPressed" Value="True">
-                        <Setter Property="Background" Value="#8A5808" />
-                        <Setter Property="Foreground" Value="White" />
+                        <Setter Property="Background" Value="{DynamicResource NeutralSoftBorderBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource AppTextBrush}" />
                     </Trigger>
                 </Style.Triggers>
             </Style>
+
+            <Style x:Key="EntryCompactLabelStyle" TargetType="TextBlock">
+                <Setter Property="Margin" Value="0,0,0,4" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSizeSmall}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+                <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            </Style>
+
+            <Style x:Key="EntryFieldCardStyle" TargetType="Border">
+                <Setter Property="Margin" Value="4,0,4,8" />
+                <Setter Property="Padding" Value="8,6,8,8" />
+                <Setter Property="Background" Value="{DynamicResource CardBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource ControlBorderBrush}" />
+                <Setter Property="BorderThickness" Value="1" />
+                <Setter Property="CornerRadius" Value="10" />
+            </Style>
+
+            <Style x:Key="EntryCompactTextBoxStyle"
+                   TargetType="TextBox"
+                   BasedOn="{StaticResource {x:Type TextBox}}">
+                <Setter Property="Height" Value="34" />
+                <Setter Property="MinHeight" Value="34" />
+                <Setter Property="MaxHeight" Value="34" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+
+            <Style x:Key="EntryCompactComboBoxStyle"
+                   TargetType="ComboBox"
+                   BasedOn="{StaticResource {x:Type ComboBox}}">
+                <Setter Property="Height" Value="34" />
+                <Setter Property="MinHeight" Value="34" />
+                <Setter Property="MaxHeight" Value="34" />
+                <Setter Property="Padding" Value="10,0" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+                <Setter Property="IsEditable" Value="False" />
+                <Setter Property="IsTextSearchEnabled" Value="True" />
+            </Style>
+
+            <Style x:Key="EntryCompactDatePickerStyle"
+                   TargetType="DatePicker"
+                   BasedOn="{StaticResource {x:Type DatePicker}}">
+                <Setter Property="Height" Value="34" />
+                <Setter Property="MinHeight" Value="34" />
+                <Setter Property="MaxHeight" Value="34" />
+                <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
+            </Style>
         </Grid.Resources>
 
-        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12" Background="{DynamicResource SubtlePanelBackgroundBrush}">
+        <Border Grid.Row="0" Style="{StaticResource CardBorderStyle}" Padding="12">
             <DockPanel VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <Button Style="{StaticResource MainTopPrimaryButtonStyle}" Content="Save" Command="{Binding SaveCommand}" />
-                    <Button Style="{StaticResource MainTopSoftButtonStyle}" Content="Save As New" Command="{Binding SaveAsNewCommand}" />
-                    <Button Style="{StaticResource MainTopSuccessButtonStyle}" Content="Export PDF" Command="{Binding ExportPdfCommand}" />
-                    <Button Style="{StaticResource MainTopWarningButtonStyle}" Content="New Form" Command="{Binding NewFormCommand}" />
-                    <Button Style="{StaticResource MainTopInfoButtonStyle}" Content="Saved POs" Command="{Binding OpenSavedOrdersCommand}" />
+                    <Button Style="{StaticResource MainTopPrimaryButtonStyle}" Command="{Binding SaveCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE74E;" />
+                            <TextBlock Text="Save" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource MainTopSuccessButtonStyle}" Command="{Binding ExportPdfCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE749;" />
+                            <TextBlock Text="Export PDF" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource MainTopWarningButtonStyle}" Command="{Binding NewFormCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE710;" />
+                            <TextBlock Text="New Form" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource MainTopInfoButtonStyle}" Command="{Binding OpenSavedOrdersCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8A5;" />
+                            <TextBlock Text="Saved POs" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                    <Button Style="{StaticResource MainTopPrimaryButtonStyle}" Content="Setting" Command="{Binding OpenCompanySettingsCommand}" />
+                    <Button Style="{StaticResource MainTopPrimaryButtonStyle}" Command="{Binding OpenCompanySettingsCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE713;" />
+                            <TextBlock Text="Setting" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -306,132 +509,298 @@
             <Border Grid.Column="0" Style="{StaticResource CardBorderStyle}" Margin="4,2,8,4">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="0" />
                         <RowDefinition Height="*" />
                     </Grid.RowDefinitions>
 
-                    <TextBlock Text="PO Entry" FontWeight="SemiBold" FontSize="24" Margin="0,0,0,10" />
+                    <TextBlock Visibility="Collapsed"
+                               Text="PO Entry"
+                               FontWeight="SemiBold"
+                               FontSize="{DynamicResource AppFontSizeTitle}"
+                               Margin="0,0,0,6" />
 
                     <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <StackPanel>
-                            <UniformGrid Columns="3" Margin="0,0,0,8">
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="To" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding ToName, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Form No" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding FormNo, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,0,8">
-                                    <TextBlock Text="Date" Margin="0,0,0,4" />
-                                    <DatePicker SelectedDate="{Binding PoDate, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
+                            <Expander x:Name="DetailsExpander"
+                                      Margin="0,0,0,8"
+                                      IsExpanded="False">
+                                <Expander.Header>
+    <Border Padding="10,7"
+            CornerRadius="9"
+            BorderThickness="1"
+            Margin="0,0,0,2">
+        <Border.Style>
+            <Style TargetType="Border">
+                <Setter Property="Background" Value="{DynamicResource InfoSoftBackgroundBrush}" />
+                <Setter Property="BorderBrush" Value="{DynamicResource InfoSoftBorderBrush}" />
+                <Style.Triggers>
+                    <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Expander}, Path=IsExpanded}" Value="True">
+                        <Setter Property="Background" Value="{DynamicResource InfoBlueBrush}" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueDarkBrush}" />
+                    </DataTrigger>
+                </Style.Triggers>
+            </Style>
+        </Border.Style>
 
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Company Name" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Address 1" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding Address1, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,0,8">
-                                    <TextBlock Text="Address 2" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding Address2, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
+        <TextBlock Text="Purchase Order Details"
+                   FontSize="{DynamicResource AppFontSizeMedium}"
+                   FontWeight="SemiBold"
+                   VerticalAlignment="Center">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="{DynamicResource HeadingTextBrush}" />
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=Expander}, Path=IsExpanded}" Value="True">
+                            <Setter Property="Foreground" Value="White" />
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </Border>
+</Expander.Header>
 
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Address 3" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding Address3, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Postal Code" Margin="0,0,0,4" />
-                                    <TextBox Text="{Binding PostalCode, UpdateSourceTrigger=PropertyChanged}" />
-                                </StackPanel>
-                            </UniformGrid>
+                                <Border Padding="10"
+                                        Background="{DynamicResource SubtlePanelAltBackgroundBrush}"
+                                        BorderBrush="{DynamicResource ControlBorderBrush}"
+                                        BorderThickness="1"
+                                        CornerRadius="12">
+                                    <StackPanel>
 
-                            <UniformGrid Columns="3" Margin="0,0,0,10">
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Form Creator" Margin="0,0,0,4" />
-                                    <ComboBox ItemsSource="{Binding Managers}"
-                                              SelectedItem="{Binding FormCreator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                              IsEditable="True"
-                                              IsTextSearchEnabled="True" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,10,8">
-                                    <TextBlock Text="Production Manager" Margin="0,0,0,4" />
-                                    <ComboBox ItemsSource="{Binding Managers}"
-                                              SelectedItem="{Binding ProductionManager, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                              IsEditable="True"
-                                              IsTextSearchEnabled="True" />
-                                </StackPanel>
-                                <StackPanel Margin="0,0,0,8">
-                                    <TextBlock Text="Manager" Margin="0,0,0,4" />
-                                    <ComboBox ItemsSource="{Binding Managers}"
-                                              SelectedItem="{Binding Manager, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                              IsEditable="True"
-                                              IsTextSearchEnabled="True" />
-                                </StackPanel>
-                            </UniformGrid>
+                                    <UniformGrid Columns="4" Width="980" HorizontalAlignment="Center">
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="To" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding ToName, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}" />
+                                            </StackPanel>
+                                        </Border>
 
-                            <DockPanel Margin="0,2,0,8">
-                                <TextBlock Text="Items" FontWeight="SemiBold" FontSize="16" DockPanel.Dock="Left" VerticalAlignment="Center" />
-                                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
-                                    <Button Style="{StaticResource SectionActionAddButtonStyle}" Content="Add Row" Command="{Binding AddRowCommand}" />
-                                    <Button Style="{StaticResource SectionActionRemoveButtonStyle}" Content="Remove Row" Command="{Binding RemoveRowCommand}" />
-                                    <Button Style="{StaticResource SectionActionClearButtonStyle}" Content="Clear Items" Command="{Binding ClearItemsCommand}" />
-                                </StackPanel>
-                            </DockPanel>
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Form No" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding FormNo, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}"
+                                                         LostFocus="FormNoTextBox_LostFocus" />
+                                            </StackPanel>
+                                        </Border>
 
-                            <DataGrid ItemsSource="{Binding Items}"
-                                      SelectedItem="{Binding SelectedItem}"
-                                      AutoGenerateColumns="False"
-                                      Height="300"
-                                      RowHeight="34"
-                                      CellStyle="{StaticResource ItemsGridCellStyle}"
-                                      ColumnHeaderStyle="{StaticResource ItemsGridHeaderStyle}"
-                                      CanUserDeleteRows="False"
-                                      CanUserResizeRows="False">
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="#"
-                                                        Binding="{Binding LineNo}"
-                                                        IsReadOnly="True"
-                                                        Width="36"
-                                                        ElementStyle="{StaticResource ItemsGridTextStyle}" />
-                                    <DataGridTextColumn Header="NO (Model)"
-                                                        Binding="{Binding ModelNo, UpdateSourceTrigger=PropertyChanged}"
-                                                        Width="130"
-                                                        ElementStyle="{StaticResource ItemsGridTextStyle}"
-                                                        EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
-                                    <DataGridTextColumn Header="Item"
-                                                        Binding="{Binding ItemName, UpdateSourceTrigger=PropertyChanged}"
-                                                        Width="3*"
-                                                        ElementStyle="{StaticResource ItemsGridTextStyle}"
-                                                        EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
-                                    <DataGridTextColumn Header="Qty"
-                                                        Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}"
-                                                        Width="80"
-                                                        ElementStyle="{StaticResource ItemsGridTextStyle}"
-                                                        EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
-                                    <DataGridTemplateColumn Header="Unit" Width="120">
-                                        <DataGridTemplateColumn.CellTemplate>
-                                            <DataTemplate>
-                                                <ComboBox ItemsSource="{Binding DataContext.Units, RelativeSource={RelativeSource AncestorType=Window}}"
-                                                          SelectedItem="{Binding Unit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                          Style="{StaticResource ItemsGridComboBoxStyle}"
-                                                          IsEditable="False"
-                                                          VerticalAlignment="Center" />
-                                            </DataTemplate>
-                                        </DataGridTemplateColumn.CellTemplate>
-                                    </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Plan Number"
-                                                        Binding="{Binding PlanNumber, UpdateSourceTrigger=PropertyChanged}"
-                                                        Width="180"
-                                                        ElementStyle="{StaticResource ItemsGridTextStyle}"
-                                                        EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
-                                </DataGrid.Columns>
-                            </DataGrid>
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Date" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <DatePicker SelectedDate="{Binding PoDate, UpdateSourceTrigger=PropertyChanged}"
+                                                            Style="{StaticResource EntryCompactDatePickerStyle}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Company Name" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding CompanyName, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Address 1" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding Address1, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Address 2" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding Address2, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Address 3" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding Address3, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Postal Code" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <TextBox Text="{Binding PostalCode, UpdateSourceTrigger=PropertyChanged}"
+                                                         Style="{StaticResource EntryCompactTextBoxStyle}" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+
+                                    <UniformGrid Columns="4"
+                                                 Width="980"
+                                                 HorizontalAlignment="Center"
+                                                 Margin="0,2,0,0">
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Form Creator" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <ComboBox ItemsSource="{Binding Managers}"
+                                                          Style="{StaticResource EntryCompactComboBoxStyle}"
+                                                          SelectedItem="{Binding FormCreator, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          IsTextSearchEnabled="True" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Production Manager" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <ComboBox ItemsSource="{Binding Managers}"
+                                                          Style="{StaticResource EntryCompactComboBoxStyle}"
+                                                          SelectedItem="{Binding ProductionManager, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          IsTextSearchEnabled="True" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Production Manager 2" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <ComboBox ItemsSource="{Binding Managers}"
+                                                          Style="{StaticResource EntryCompactComboBoxStyle}"
+                                                          SelectedItem="{Binding SecondProductionManager, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          IsTextSearchEnabled="True" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Style="{StaticResource EntryFieldCardStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="Manager" Style="{StaticResource EntryCompactLabelStyle}" />
+                                                <ComboBox ItemsSource="{Binding Managers}"
+                                                          Style="{StaticResource EntryCompactComboBoxStyle}"
+                                                          SelectedItem="{Binding Manager, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                          IsTextSearchEnabled="True" />
+                                            </StackPanel>
+                                        </Border>
+                                    </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+                            </Expander>
+
+                            <Border Margin="0,0,0,0"
+                                    Padding="8"
+                                    Background="{DynamicResource SubtlePanelBackgroundBrush}"
+                                    BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="12">
+                                <StackPanel>
+                                    <DockPanel Margin="0,2,0,6">
+                                        <TextBlock Text="Items" FontWeight="SemiBold" FontSize="{DynamicResource AppFontSizeLarge}" DockPanel.Dock="Left" VerticalAlignment="Center" />
+                                        <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource SectionActionAddButtonStyle}"
+                                                    Command="{Binding AddRowCommand}"
+                                                    Click="AddRowButton_Click">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE710;" />
+                                                    <TextBlock Text="Add Row" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource SectionActionAddButtonStyle}"
+                                                    Command="{Binding ImportItemsCommand}">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE898;" />
+                                                    <TextBlock Text="Import Items" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource SectionActionClearButtonStyle}" Command="{Binding ClearItemsCommand}">
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE74D;" />
+                                                    <TextBlock Text="Clear Items" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </StackPanel>
+                                    </DockPanel>
+
+                                    <DataGrid x:Name="ItemsGrid"
+                                              ItemsSource="{Binding Items}"
+                                              SelectedItem="{Binding SelectedItem}"
+                                              AutoGenerateColumns="False"
+                                              RowHeight="34"
+                                              MinHeight="470"
+                                              AllowDrop="True"
+                                              PreviewMouseLeftButtonDown="ItemsGrid_PreviewMouseLeftButtonDown"
+                                              PreviewMouseMove="ItemsGrid_PreviewMouseMove"
+                                              PreviewMouseLeftButtonUp="ItemsGrid_PreviewMouseLeftButtonUp"
+                                              PreviewDragOver="ItemsGrid_DragOver"
+                                              PreviewDragLeave="ItemsGrid_DragLeave"
+                                              PreviewDrop="ItemsGrid_Drop"
+                                              CellStyle="{StaticResource ItemsGridCellStyle}"
+                                              ColumnHeaderStyle="{StaticResource ItemsGridHeaderStyle}"
+                                              RowStyle="{StaticResource ItemsGridRowStyle}"
+                                              CanUserDeleteRows="False"
+                                              CanUserResizeRows="False">
+                                        <DataGrid.Style>
+                                            <Style TargetType="DataGrid" BasedOn="{StaticResource {x:Type DataGrid}}">
+                                                <Setter Property="Height" Value="470" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding ElementName=DetailsExpander, Path=IsExpanded}" Value="False">
+                                                        <Setter Property="Height" Value="700" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGrid.Style>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="#"
+                                                                Binding="{Binding LineNo}"
+                                                                IsReadOnly="True"
+                                                                Width="36"
+                                                                ElementStyle="{StaticResource ItemsGridTextStyle}" />
+                                            <DataGridTextColumn Header="NO (Model)"
+                                                                Binding="{Binding ModelNo, UpdateSourceTrigger=PropertyChanged}"
+                                                                Width="130"
+                                                                ElementStyle="{StaticResource ItemsGridTextStyle}"
+                                                                EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
+                                            <DataGridTextColumn Header="Item"
+                                                                Binding="{Binding ItemName, UpdateSourceTrigger=PropertyChanged}"
+                                                                Width="3*"
+                                                                ElementStyle="{StaticResource ItemsGridTextStyle}"
+                                                                EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
+                                            <DataGridTextColumn Header="Qty"
+                                                                Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}"
+                                                                Width="80"
+                                                                ElementStyle="{StaticResource ItemsGridTextStyle}"
+                                                                EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
+                                            <DataGridTemplateColumn Header="Unit" Width="120">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <ComboBox ItemsSource="{Binding DataContext.Units, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                  SelectedItem="{Binding Unit, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                  Style="{StaticResource ItemsGridComboBoxStyle}"
+                                                                  IsEditable="False"
+                                                                  VerticalAlignment="Center" />
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                            <DataGridTextColumn Header="Plan Number"
+                                                                Binding="{Binding PlanNumber, UpdateSourceTrigger=PropertyChanged}"
+                                                                Width="180"
+                                                                ElementStyle="{StaticResource ItemsGridTextStyle}"
+                                                                EditingElementStyle="{StaticResource ItemsGridEditingTextBoxStyle}" />
+                                            <DataGridTemplateColumn Header="Action" Width="70">
+                                                <DataGridTemplateColumn.CellTemplate>
+                                                    <DataTemplate>
+                                                        <Button Style="{StaticResource ItemsGridDeleteButtonStyle}"
+                                                                Command="{Binding DataContext.RemoveRowCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}">
+                                                            <Image Width="18"
+                                                                   Height="18"
+                                                                   Stretch="Uniform"
+                                                                   SnapsToDevicePixels="True"
+                                                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                                                   Source="pack://application:,,,/Assets/delete.png" />
+                                                        </Button>
+                                                    </DataTemplate>
+                                                </DataGridTemplateColumn.CellTemplate>
+                                            </DataGridTemplateColumn>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
@@ -445,13 +814,17 @@
                     </Grid.RowDefinitions>
 
                     <DockPanel Margin="0,0,0,8" LastChildFill="False">
-                        <TextBlock Text="Live Preview" FontWeight="SemiBold" FontSize="18" DockPanel.Dock="Left" />
-                        <Button Content="Report Adjust"
-                                DockPanel.Dock="Right"
+                        <TextBlock Text="Live Preview" FontWeight="SemiBold" FontSize="{DynamicResource AppFontSizeXL}" DockPanel.Dock="Left" />
+                        <Button DockPanel.Dock="Right"
                                 Margin="10,0,0,0"
                                 Style="{StaticResource ToolbarInfoButtonStyle}"
                                 Padding="10,4"
-                                Command="{Binding OpenReportAdjustCommand}" />
+                                Command="{Binding OpenReportAdjustCommand}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE9D2;" />
+                                <TextBlock Text="Report Adjust" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                     </DockPanel>
 
                     <controls:PurchaseOrderPreviewControl Grid.Row="1" />
@@ -459,27 +832,118 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="4,6,4,0" Padding="10,6">
+        <Border Grid.Row="2" Style="{StaticResource CardBorderStyle}" Margin="4,6,4,0" Padding="8,6">
             <Grid>
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
 
-                <TextBlock Grid.Column="0"
-                           Margin="0,0,24,0"
-                           Text="{Binding StatusMessage}"
-                           Foreground="{Binding StatusBrush}"
-                           FontWeight="SemiBold"
-                           VerticalAlignment="Center"
-                           TextTrimming="CharacterEllipsis" />
+                <Border Grid.Row="0"
+                        Padding="8,5"
+                        CornerRadius="8"
+                        BorderThickness="1">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftBorderBrush}" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource DangerRedBrush}" />
+                                    <Setter Property="BorderBrush" Value="{DynamicResource DangerRedBrush}" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
 
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <TextBlock Margin="0,0,18,0" Text="{Binding ConnectionInfo}" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
-                    <TextBlock Margin="0,0,18,0" Text="{Binding DatabaseStatus}" Foreground="{DynamicResource MutedTextBrush}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding AppVersion}" Foreground="{DynamicResource MutedTextBrush}" FontWeight="SemiBold" VerticalAlignment="Center" />
-                </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="4" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0"
+                                CornerRadius="3">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource DangerRedBrush}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
+                        </Border>
+
+                        <TextBlock Grid.Column="1"
+                                   Margin="8,0,0,0"
+                                   Text="{Binding StatusMessage}"
+                                   FontWeight="SemiBold"
+                                   FontSize="{DynamicResource AppFontSizeMedium}"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Left"
+                                   TextAlignment="Left"
+                                   TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{Binding StatusBrush}" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                            <Setter Property="Foreground" Value="White" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Row="1" Margin="0,5,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <TextBlock Grid.Column="0"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="{DynamicResource AppFontSizeSmall}"
+                               VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis"
+                               ToolTip="{Binding AutoBackupFolderText}">
+                        <Run Text="{Binding LastSavedAtText}" />
+                        <Run Text="  |  " />
+                        <Run Text="{Binding AutoBackupStatusText}" />
+                        <Run Text="  |  " />
+                        <Run Text="{Binding AutoBackupLatestFileText}" />
+                    </TextBlock>
+
+                    <TextBlock Grid.Column="1"
+                               Margin="10,0"
+                               Text="{Binding CurrentTimeText}"
+                               Foreground="{DynamicResource HeadingTextBrush}"
+                               FontWeight="SemiBold"
+                               FontSize="{DynamicResource AppFontSizeMedium}"
+                               VerticalAlignment="Center" />
+
+                    <StackPanel Grid.Column="2"
+                                Orientation="Horizontal"
+                                HorizontalAlignment="Right">
+                        <TextBlock Text="{Binding FooterReservedText}"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="{DynamicResource AppFontSizeSmall}"
+                                   VerticalAlignment="Center" />
+                        <TextBlock Margin="10,0,0,0"
+                                   Text="{Binding AppVersion}"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontWeight="SemiBold"
+                                   FontSize="{DynamicResource AppFontSizeSmall}"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
             </Grid>
         </Border>
     </Grid>
 </Window>
+

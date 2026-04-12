@@ -19,7 +19,7 @@
         </Grid.RowDefinitions>
 
         <TextBlock Text="First Run Setup"
-                   FontSize="26"
+                   FontSize="{DynamicResource AppFontSizeTitle}"
                    FontWeight="SemiBold"
                    Foreground="{DynamicResource HeadingTextBrush}"
                    Margin="0,0,0,16" />
@@ -32,7 +32,7 @@
                         Padding="14"
                         Background="{DynamicResource SubtlePanelBackgroundBrush}">
                     <StackPanel>
-                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="14" />
+                        <TextBlock Text="{Binding StatusMessage}" TextWrapping="Wrap" FontSize="{DynamicResource AppFontSizeMedium}" />
                         <TextBlock Margin="0,8,0,0" Text="{Binding DetailMessage}" TextWrapping="Wrap" Foreground="{DynamicResource DangerSoftTextBrush}" />
 
                         <TextBlock Margin="0,14,0,6" Text="Recommended:" FontWeight="SemiBold" />
@@ -54,16 +54,35 @@
                                 Background="{DynamicResource SubtlePanelBackgroundBrush}"
                                 Margin="0,0,0,12">
                             <StackPanel>
-                                <TextBlock Text="Current Target"
-                                           FontWeight="SemiBold"
-                                           Margin="0,0,0,6" />
-                                <TextBlock Text="{Binding ServerDisplay, StringFormat=Server: {0}}" />
-                                <TextBlock Text="{Binding DatabaseDisplay, StringFormat=Database: {0}}" />
-                                <TextBlock Text="{Binding ConnectionModeDisplay, StringFormat=Mode: {0}}" />
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="0,0,0,6">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE946;" />
+                                    <TextBlock Text="Current Target"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE7F4;" />
+                                    <TextBlock Text="{Binding ServerDisplay, StringFormat=Server: {0}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Margin="0,0,0,2">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8A5;" />
+                                    <TextBlock Text="{Binding DatabaseDisplay, StringFormat=Database: {0}}" VerticalAlignment="Center" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE9D2;" />
+                                    <TextBlock Text="{Binding ConnectionModeDisplay, StringFormat=Mode: {0}}" VerticalAlignment="Center" />
+                                </StackPanel>
                             </StackPanel>
                         </Border>
 
-                        <TextBlock Text="PostgreSQL Connection" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,12" />
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8A5;" />
+                            <TextBlock Text="PostgreSQL Connection"
+                                       FontSize="{DynamicResource AppFontSizeXL}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
 
                         <UniformGrid Columns="2" IsEnabled="{Binding CanInteract}">
                             <StackPanel Margin="0,0,10,8">
@@ -104,9 +123,13 @@
                         </UniformGrid>
 
                         <CheckBox Margin="0,4,0,0"
-                                  Content="Use remote PostgreSQL server"
                                   IsChecked="{Binding UseRemoteServer}"
-                                  IsEnabled="{Binding CanInteract}" />
+                                  IsEnabled="{Binding CanInteract}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE774;" />
+                                <TextBlock Text="Use remote PostgreSQL server" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </CheckBox>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -139,23 +162,35 @@
                          Visibility="{Binding IsBusy, Converter={StaticResource BoolToVis}}" />
 
             <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                <Button Content="Cancel"
-                        Style="{StaticResource ToolbarSoftButtonStyle}"
+                <Button Style="{StaticResource ToolbarSoftButtonStyle}"
                         Width="90"
                         Margin="0,0,8,0"
                         Command="{Binding CancelCommand}"
-                        IsEnabled="{Binding CanInteract}" />
-                <Button Content="Save + Retry"
-                        Style="{StaticResource ToolbarInfoButtonStyle}"
+                        IsEnabled="{Binding CanInteract}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE711;" />
+                        <TextBlock Text="Cancel" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarInfoButtonStyle}"
                         Width="110"
                         Margin="0,0,8,0"
                         Command="{Binding RetryCommand}"
-                        IsEnabled="{Binding CanInteract}" />
-                <Button Content="One-click Setup"
-                        Style="{StaticResource ToolbarPrimaryButtonStyle}"
+                        IsEnabled="{Binding CanInteract}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE895;" />
+                        <TextBlock Text="Save + Retry" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Style="{StaticResource ToolbarPrimaryButtonStyle}"
                         Width="130"
                         Command="{Binding RunOneClickSetupCommand}"
-                        IsEnabled="{Binding CanInteract}" />
+                        IsEnabled="{Binding CanInteract}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE7B8;" />
+                        <TextBlock Text="One-click Setup" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
     </Grid>

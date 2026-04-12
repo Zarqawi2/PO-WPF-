@@ -17,7 +17,7 @@
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="Background" Value="{DynamicResource DataGridHeaderBackgroundBrush}" />
             <Setter Property="BorderBrush" Value="{DynamicResource DataGridHeaderBorderBrush}" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSizeMedium}" />
         </Style>
 
         <Style x:Key="SavedOrdersCellStyle"
@@ -26,13 +26,38 @@
             <Setter Property="Padding" Value="6,4" />
             <Setter Property="HorizontalContentAlignment" Value="Center" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
-            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSizeMedium}" />
         </Style>
 
         <Style x:Key="SavedOrdersTextStyle" TargetType="TextBlock">
             <Setter Property="TextAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
             <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+
+        <Style x:Key="SavedOrdersStatusComboBoxStyle"
+               TargetType="ComboBox"
+               BasedOn="{StaticResource {x:Type ComboBox}}">
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Background" Value="{DynamicResource WarningSoftBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningSoftBorderBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WarningSoftTextBrush}" />
+            <Style.Triggers>
+                <Trigger Property="SelectedItem" Value="Completed">
+                    <Setter Property="Background" Value="{DynamicResource SuccessSoftBackgroundBrush}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource SuccessSoftBorderBrush}" />
+                    <Setter Property="Foreground" Value="{DynamicResource SuccessSoftTextBrush}" />
+                </Trigger>
+                <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                    <Setter Property="BorderBrush" Value="{DynamicResource PrimaryBlueBrush}" />
+                </Trigger>
+            </Style.Triggers>
         </Style>
 
         <Style x:Key="SavedGridActionButtonStyle"
@@ -43,7 +68,7 @@
             <Setter Property="MinWidth" Value="66" />
             <Setter Property="MinHeight" Value="0" />
             <Setter Property="Height" Value="25" />
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSizeSmall}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="VerticalAlignment" Value="Center" />
@@ -117,29 +142,37 @@
 
         <DockPanel Grid.Row="0" Margin="0,0,0,10">
             <TextBlock Text="Saved POs"
-                       FontSize="24"
+                       FontSize="{DynamicResource AppFontSizeTitle}"
                        FontWeight="SemiBold"
                        Foreground="{DynamicResource HeadingTextBrush}"
                        DockPanel.Dock="Left" />
-            <Button Content="Close"
-                    Style="{StaticResource ToolbarSoftButtonStyle}"
+            <Button Style="{StaticResource ToolbarSoftButtonStyle}"
                     Width="90"
                     HorizontalAlignment="Right"
                     DockPanel.Dock="Right"
-                    IsCancel="True" />
+                    IsCancel="True">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE711;" />
+                    <TextBlock Text="Close" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
         </DockPanel>
 
         <DockPanel Grid.Row="1" Margin="0,0,0,8">
             <TextBlock Text="Stored locally (PostgreSQL)."
                        Foreground="{DynamicResource MutedTextBrush}"
-                       FontSize="12"
+                       FontSize="{DynamicResource AppFontSize}"
                        DockPanel.Dock="Left"
                        VerticalAlignment="Center" />
 
             <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
                 <Button Style="{StaticResource ToolbarInfoButtonStyle}"
-                        Content="Refresh"
-                        Command="{Binding RefreshSavedCommand}" />
+                        Command="{Binding RefreshSavedCommand}">
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE72C;" />
+                        <TextBlock Text="Refresh" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
                 <TextBox Width="280"
                          Margin="8,0,0,0"
                          VerticalContentAlignment="Center"
@@ -150,33 +183,56 @@
         <DataGrid Grid.Row="2"
                   ItemsSource="{Binding SavedOrders}"
                   AutoGenerateColumns="False"
-                  IsReadOnly="True"
+                  IsReadOnly="False"
                   ColumnWidth="*"
                   RowHeight="38"
                   CellStyle="{StaticResource SavedOrdersCellStyle}"
                   ColumnHeaderStyle="{StaticResource SavedOrdersHeaderStyle}">
             <DataGrid.Columns>
-                <DataGridTextColumn Header="Form No" Binding="{Binding FormNo}" Width="1.2*" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
-                <DataGridTextColumn Header="To" Binding="{Binding ToName}" Width="1*" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
-                <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="1*" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
-                <DataGridTextColumn Header="Company" Binding="{Binding Company}" Width="1.6*" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
-                <DataGridTextColumn Header="Items" Binding="{Binding ItemsCount}" Width="0.7*" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
-                <DataGridTextColumn Header="Updated" Binding="{Binding UpdatedAtUtc}" Width="1.5*" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
+                <DataGridTextColumn Header="Form No" Binding="{Binding FormNo}" Width="1.1*" IsReadOnly="True" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
+                <DataGridTemplateColumn Header="Status" Width="1.25*">
+                    <DataGridTemplateColumn.CellTemplate>
+                        <DataTemplate>
+                            <ComboBox ItemsSource="{Binding DataContext.FormStatuses, RelativeSource={RelativeSource AncestorType=Window}}"
+                                      SelectedItem="{Binding FormStatus, Mode=OneWay}"
+                                      MinWidth="132"
+                                      Style="{StaticResource SavedOrdersStatusComboBoxStyle}"
+                                      SelectionChanged="StatusComboBox_SelectionChanged" />
+                        </DataTemplate>
+                    </DataGridTemplateColumn.CellTemplate>
+                </DataGridTemplateColumn>
+                <DataGridTextColumn Header="To" Binding="{Binding ToName}" Width="1*" IsReadOnly="True" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
+                <DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="1*" IsReadOnly="True" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
+                <DataGridTextColumn Header="Company" Binding="{Binding Company}" Width="1.6*" IsReadOnly="True" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
+                <DataGridTextColumn Header="Items" Binding="{Binding ItemsCount}" Width="0.7*" IsReadOnly="True" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
+                <DataGridTextColumn Header="Updated" Binding="{Binding UpdatedAtUtc}" Width="1.5*" IsReadOnly="True" ElementStyle="{StaticResource SavedOrdersTextStyle}" />
                 <DataGridTemplateColumn Header="Actions" Width="1.75*">
                     <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate>
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                                 <Button Style="{StaticResource OpenActionButtonStyle}"
-                                        Content="Open"
-                                        Click="OpenAndClose_Click" />
+                                        Click="OpenAndClose_Click">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8A7;" />
+                                        <TextBlock Text="Open" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                                 <Button Style="{StaticResource ExportActionButtonStyle}"
-                                        Content="Export"
                                         Command="{Binding DataContext.ExportSavedCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding}" />
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE749;" />
+                                        <TextBlock Text="Export" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                                 <Button Style="{StaticResource DeleteActionButtonStyle}"
-                                        Content="Delete"
                                         Command="{Binding DataContext.DeleteCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                                        CommandParameter="{Binding}" />
+                                        CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE74D;" />
+                                        <TextBlock Text="Delete" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </StackPanel>
                         </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
@@ -186,8 +242,8 @@
 
         <TextBlock Grid.Row="3"
                    Margin="0,8,0,0"
-                   Text="Use Search to filter by Form No, To, or Company."
-                   FontSize="11"
+                   Text="Use Search to filter by Form No, Status, To, or Company."
+                   FontSize="{DynamicResource AppFontSizeSmall}"
                    Foreground="{DynamicResource MutedTextBrush}" />
     </Grid>
 </Window>

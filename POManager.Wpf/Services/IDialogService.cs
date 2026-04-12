@@ -1,4 +1,5 @@
 using POManager.Core.Entities;
+using POManager.Wpf.ViewModels;
 
 namespace POManager.Wpf.Services;
 
@@ -18,6 +19,12 @@ public interface IDialogService
 
     string? PickPdfSavePath(string suggestedFileName, string? initialDirectory);
 
+    string? PickItemsImportFile();
+
+    IReadOnlyList<PurchaseOrderItemRowViewModel>? ShowImportPreviewDialog(IReadOnlyList<PurchaseOrderItemRowViewModel> rows, string summaryText);
+
+    ImportMergeChoice ChooseImportMergeChoice(int existingRowsCount, int importingRowsCount);
+
     bool ShowCompanySettingsDialog();
 
     bool ShowReportAdjustDialog();
@@ -27,4 +34,6 @@ public interface IDialogService
     bool ShowReportPreviewDialog(PurchaseOrder order, CompanySettings companySettings);
 
     bool PromptForAdminPin();
+
+    bool ResolveFormNoConflict(string formNo);
 }

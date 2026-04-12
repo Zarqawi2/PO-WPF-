@@ -69,6 +69,17 @@ public static class ConfigurationBootstrapper
             ? ThemeKeys.ArcticBlue
             : runtimeConfiguration.Appearance.Theme;
 
+        runtimeConfiguration.Appearance.FontFamily = string.IsNullOrWhiteSpace(runtimeConfiguration.Appearance.FontFamily)
+            ? AppearanceDefaults.DefaultFontFamily
+            : runtimeConfiguration.Appearance.FontFamily.Trim();
+
+        runtimeConfiguration.Appearance.FontSize = double.IsNaN(runtimeConfiguration.Appearance.FontSize) ||
+                                                   double.IsInfinity(runtimeConfiguration.Appearance.FontSize)
+            ? AppearanceDefaults.DefaultFontSize
+            : Math.Max(
+                AppearanceDefaults.MinFontSize,
+                Math.Min(AppearanceDefaults.MaxFontSize, runtimeConfiguration.Appearance.FontSize));
+
         var environment = new BootstrappedEnvironment
         {
             AppDataDirectory = appDataDirectory,
@@ -110,11 +121,14 @@ public static class ConfigurationBootstrapper
                     SeedSampleData = false,
                     BundledInstallerPath = (string?)null,
                     PostgresBinPath = (string?)null,
-                    EnableAdminPin = false
+                    EnableAdminPin = false,
+                    EnableAutoBackup = true
                 },
                 Appearance = new
                 {
-                    Theme = ThemeKeys.ArcticBlue
+                    Theme = ThemeKeys.ArcticBlue,
+                    FontFamily = AppearanceDefaults.DefaultFontFamily,
+                    FontSize = AppearanceDefaults.DefaultFontSize
                 },
                 Reporting = new
                 {

@@ -76,11 +76,28 @@ public sealed class SetupOptions
     public string? PostgresBinPath { get; set; }
 
     public bool EnableAdminPin { get; set; }
+
+    public bool EnableAutoBackup { get; set; } = true;
 }
 
 public sealed class AppearanceOptions
 {
     public string Theme { get; set; } = ThemeKeys.ArcticBlue;
+
+    public string FontFamily { get; set; } = AppearanceDefaults.DefaultFontFamily;
+
+    public double FontSize { get; set; } = AppearanceDefaults.DefaultFontSize;
+}
+
+public static class AppearanceDefaults
+{
+    public const string DefaultFontFamily = "Bahnschrift";
+
+    public const double DefaultFontSize = 12d;
+
+    public const double MinFontSize = 10d;
+
+    public const double MaxFontSize = 18d;
 }
 
 public sealed class ReportingOptions

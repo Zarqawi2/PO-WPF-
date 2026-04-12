@@ -34,7 +34,7 @@
 
                     <TextBlock Grid.Row="0"
                                Text="PURCHASING ORDER"
-                               FontFamily="Times New Roman"
+                               FontFamily="{DynamicResource AppFontFamily}"
                                FontSize="{Binding PreviewTitleFontSize}"
                                FontWeight="SemiBold"
                                Foreground="{Binding PreviewTitleTextColor}"
@@ -53,11 +53,11 @@
                     </Grid>
 
                     <StackPanel Grid.Row="2" Margin="0,8,0,0">
-                        <TextBlock Text="{Binding CompanyName}" FontFamily="Times New Roman" FontSize="12" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding Address1}" FontFamily="Times New Roman" FontSize="12" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding Address2}" FontFamily="Times New Roman" FontSize="12" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding Address3}" FontFamily="Times New Roman" FontSize="12" FontWeight="SemiBold" />
-                        <TextBlock Text="{Binding PostalCode, StringFormat=POSTAL CODE: {0}}" FontFamily="Times New Roman" FontSize="12" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding CompanyName}" FontFamily="{DynamicResource AppFontFamily}" FontSize="{DynamicResource AppFontSize}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Address1}" FontFamily="{DynamicResource AppFontFamily}" FontSize="{DynamicResource AppFontSize}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Address2}" FontFamily="{DynamicResource AppFontFamily}" FontSize="{DynamicResource AppFontSize}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding Address3}" FontFamily="{DynamicResource AppFontFamily}" FontSize="{DynamicResource AppFontSize}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding PostalCode, StringFormat=POSTAL CODE: {0}}" FontFamily="{DynamicResource AppFontFamily}" FontSize="{DynamicResource AppFontSize}" FontWeight="SemiBold" />
                     </StackPanel>
 
                     <Grid Grid.Row="3" Margin="0,14,0,10">
@@ -72,8 +72,8 @@
 
                         <TextBlock Grid.Row="0"
                                    Grid.Column="0"
-                                   FontFamily="Times New Roman"
-                                   FontSize="12"
+                                   FontFamily="{DynamicResource AppFontFamily}"
+                                   FontSize="{DynamicResource AppFontSize}"
                                    FontWeight="SemiBold"
                                    Width="{Binding PreviewToBoxWidth}"
                                    HorizontalAlignment="Left"
@@ -85,15 +85,15 @@
                         <StackPanel Grid.Row="0"
                                     Grid.Column="1"
                                     HorizontalAlignment="Right">
-                            <TextBlock FontFamily="Times New Roman"
-                                       FontSize="12"
+                            <TextBlock FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
                                        FontWeight="SemiBold">
                                 <Run Text="form no.:" />
                                 <Run Text="{Binding FormNo}" />
                             </TextBlock>
                             <TextBlock Margin="0,2,0,0"
-                                       FontFamily="Times New Roman"
-                                       FontSize="12"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
                                        FontWeight="SemiBold">
                                 <Run Text="date:" />
                                 <Run Text="{Binding PoDate, StringFormat={}{0:dd MMMM yyyy}}" />
@@ -104,8 +104,8 @@
                                    Grid.ColumnSpan="2"
                                    Margin="0,10,0,0"
                                    Text="Kindly present your offer for the following items:"
-                                   FontFamily="Times New Roman"
-                                   FontSize="12" />
+                                   FontFamily="{DynamicResource AppFontFamily}"
+                                   FontSize="{DynamicResource AppFontSize}" />
                     </Grid>
 
                     <StackPanel Grid.Row="4">
@@ -127,7 +127,7 @@
                                   Foreground="{Binding PreviewBodyTextColor}">
                             <DataGrid.ColumnHeaderStyle>
                                 <Style TargetType="DataGridColumnHeader">
-                                    <Setter Property="FontFamily" Value="Times New Roman" />
+                                    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
                                     <Setter Property="FontWeight" Value="SemiBold" />
                                     <Setter Property="Template">
                                         <Setter.Value>
@@ -151,8 +151,8 @@
                                     <Setter Property="Padding" Value="4,3" />
                                     <Setter Property="HorizontalContentAlignment" Value="Center" />
                                     <Setter Property="VerticalContentAlignment" Value="Center" />
-                                    <Setter Property="FontFamily" Value="Times New Roman" />
-                                    <Setter Property="FontSize" Value="12" />
+                                    <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+                                    <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
                                     <Setter Property="Template">
                                         <Setter.Value>
                                             <ControlTemplate TargetType="DataGridCell">
@@ -195,86 +195,73 @@
                             <TextBlock Text="No items yet"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Center"
-                                       FontFamily="Times New Roman"
-                                       FontSize="12" />
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}" />
                         </Border>
                     </StackPanel>
 
-                    <Grid Grid.Row="5">
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                            <RowDefinition Height="Auto" />
-                        </Grid.RowDefinitions>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="1*" />
-                            <ColumnDefinition Width="1*" />
-                        </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Row="5" Margin="0,10,0,0">
+                        <UniformGrid Columns="4">
+                            <TextBlock Text="Form Creator"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Production Manager"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Production Manager 2"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                            <TextBlock Text="Manager"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" />
+                        </UniformGrid>
 
-                        <Border Grid.Row="0"
-                                Grid.Column="0"
-                                Height="{Binding PreviewSignatureRowHeight}"
-                                BorderBrush="{Binding PreviewTableBorderColor}"
-                                BorderThickness="1"
-                                Background="{Binding PreviewSignatureBackgroundColor}"
-                                Padding="6,4">
-                            <TextBlock FontFamily="Times New Roman" FontSize="12">
-                                <Run Text="Form Creator: " />
-                                <Run Text="{Binding FormCreator}" FontWeight="SemiBold" />
-                            </TextBlock>
-                        </Border>
-                        <Border Grid.Row="0"
-                                Grid.Column="1"
-                                Height="{Binding PreviewSignatureRowHeight}"
-                                BorderBrush="{Binding PreviewTableBorderColor}"
-                                BorderThickness="1"
-                                Background="{Binding PreviewSignatureBackgroundColor}" />
-
-                        <Border Grid.Row="1"
-                                Grid.Column="0"
-                                Height="{Binding PreviewSignatureRowHeight}"
-                                BorderBrush="{Binding PreviewTableBorderColor}"
-                                BorderThickness="1"
-                                Background="{Binding PreviewSignatureBackgroundColor}"
-                                Padding="6,4">
-                            <TextBlock FontFamily="Times New Roman" FontSize="12">
-                                <Run Text="Production Manager: " />
-                                <Run Text="{Binding ProductionManager}" FontWeight="SemiBold" />
-                            </TextBlock>
-                        </Border>
-                        <Border Grid.Row="1"
-                                Grid.Column="1"
-                                Height="{Binding PreviewSignatureRowHeight}"
-                                BorderBrush="{Binding PreviewTableBorderColor}"
-                                BorderThickness="1"
-                                Background="{Binding PreviewSignatureBackgroundColor}" />
-
-                        <Border Grid.Row="2"
-                                Grid.Column="0"
-                                Height="{Binding PreviewSignatureRowHeight}"
-                                BorderBrush="{Binding PreviewTableBorderColor}"
-                                BorderThickness="1"
-                                Background="{Binding PreviewSignatureBackgroundColor}"
-                                Padding="6,4">
-                            <TextBlock FontFamily="Times New Roman" FontSize="12">
-                                <Run Text="Manager: " />
-                                <Run Text="{Binding Manager}" FontWeight="SemiBold" />
-                            </TextBlock>
-                        </Border>
-                        <Border Grid.Row="2"
-                                Grid.Column="1"
-                                Height="{Binding PreviewSignatureRowHeight}"
-                                BorderBrush="{Binding PreviewTableBorderColor}"
-                                BorderThickness="1"
-                                Background="{Binding PreviewSignatureBackgroundColor}" />
-                    </Grid>
+                        <UniformGrid Columns="4" Margin="0,6,0,0">
+                            <TextBlock Text="{Binding FormCreator}"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       MinHeight="{Binding PreviewSignatureRowHeight}"
+                                       TextAlignment="Center"
+                                       VerticalAlignment="Top" />
+                            <TextBlock Text="{Binding ProductionManager}"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       MinHeight="{Binding PreviewSignatureRowHeight}"
+                                       TextAlignment="Center"
+                                       VerticalAlignment="Top" />
+                            <TextBlock Text="{Binding SecondProductionManager}"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       MinHeight="{Binding PreviewSignatureRowHeight}"
+                                       TextAlignment="Center"
+                                       VerticalAlignment="Top" />
+                            <TextBlock Text="{Binding Manager}"
+                                       FontFamily="{DynamicResource AppFontFamily}"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       FontWeight="SemiBold"
+                                       MinHeight="{Binding PreviewSignatureRowHeight}"
+                                       TextAlignment="Center"
+                                       VerticalAlignment="Top" />
+                        </UniformGrid>
+                    </StackPanel>
 
                     <TextBlock Grid.Row="7"
                                HorizontalAlignment="Center"
                                Margin="0,10,0,2"
                                Text="Page 1/1"
-                               FontFamily="Times New Roman"
-                               FontSize="11"
+                               FontFamily="{DynamicResource AppFontFamily}"
+                               FontSize="{DynamicResource AppFontSizeSmall}"
                                Foreground="{DynamicResource MutedTextBrush}" />
                 </Grid>
             </Border>

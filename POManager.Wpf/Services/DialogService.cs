@@ -5,6 +5,7 @@ using System.Windows;
 using POManager.Core.Configuration;
 using POManager.Core.Entities;
 using POManager.Wpf.Models;
+using POManager.Wpf.ViewModels;
 using POManager.Wpf.Views;
 
 namespace POManager.Wpf.Services;
@@ -91,6 +92,70 @@ public sealed class DialogService(
         return dialog.ShowDialog() == true ? dialog.FileName : null;
     }
 
+    public string? PickItemsImportFile()
+    {
+        var dialog = new OpenFileDialog
+        {
+            Filter = "Excel workbook (*.xlsx;*.xls)|*.xlsx;*.xls|CSV/Text file (*.csv;*.txt)|*.csv;*.txt|All files (*.*)|*.*",
+            CheckFileExists = true,
+            Multiselect = false
+        };
+
+        return dialog.ShowDialog() == true ? dialog.FileName : null;
+    }
+
+    public IReadOnlyList<PurchaseOrderItemRowViewModel>? ShowImportPreviewDialog(IReadOnlyList<PurchaseOrderItemRowViewModel> rows, string summaryText)
+    {
+        var window = new ImportPreviewWindow(rows, summaryText);
+        if (Application.Current?.MainWindow is Window owner && owner != window)
+        {
+            window.Owner = owner;
+        }
+
+        window.Loaded += (_, _) =>
+        {
+            window.Activate();
+            window.Focus();
+        };
+
+        return window.ShowDialog() == true
+            ? window.SelectedRows
+            : null;
+    }
+
+    public ImportMergeChoice ChooseImportMergeChoice(int existingRowsCount, int importingRowsCount)
+    {
+        var message =
+            $"This form currently has {existingRowsCount} row(s).{Environment.NewLine}" +
+            $"You are importing {importingRowsCount} row(s).{Environment.NewLine}{Environment.NewLine}" +
+            "Choose how to apply imported data:";
+
+        var window = new ActionDialogWindow(
+            "Import Items",
+            message,
+            "Replace Existing",
+            "Append Rows",
+            ActionDialogTone.Warning);
+
+        if (Application.Current?.MainWindow is Window owner && owner != window)
+        {
+            window.Owner = owner;
+        }
+
+        var result = window.ShowDialog();
+        if (result == true)
+        {
+            return ImportMergeChoice.ReplaceExisting;
+        }
+
+        if (result == false)
+        {
+            return ImportMergeChoice.AppendToExisting;
+        }
+
+        return ImportMergeChoice.Cancel;
+    }
+
     public bool ShowCompanySettingsDialog()
     {
         var window = serviceProvider.GetRequiredService<CompanySettingsWindow>();
@@ -146,6 +211,16 @@ public sealed class DialogService(
         }
 
         return window.ShowDialog() == true;
+    }
+
+    public bool ResolveFormNoConflict(string formNo)
+    {
+        return ShowActionDialog(
+            "Form No Exists",
+            $"Form No '{formNo}' already exists.\n\nChoose an action for this draft.",
+            "Load Existing",
+            "Use New Number",
+            ActionDialogTone.Warning);
     }
 
     private bool ShowActionDialog(

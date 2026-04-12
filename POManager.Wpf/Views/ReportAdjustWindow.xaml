@@ -15,7 +15,7 @@
             <Setter Property="Margin" Value="0,0,10,10" />
             <Setter Property="MinWidth" Value="132" />
             <Setter Property="MinHeight" Value="36" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="BorderThickness" Value="1" />
         </Style>
@@ -27,8 +27,8 @@
             <Setter Property="Height" Value="28" />
             <Setter Property="MinHeight" Value="28" />
             <Setter Property="Padding" Value="8,2" />
-            <Setter Property="FontFamily" Value="Consolas" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontFamily" Value="{DynamicResource AppFontFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
             <Setter Property="VerticalContentAlignment" Value="Center" />
             <Setter Property="HorizontalAlignment" Value="Left" />
         </Style>
@@ -52,7 +52,7 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel>
                 <TextBlock Text="PDF Theme Studio"
-                           FontSize="24"
+                           FontSize="{DynamicResource AppFontSizeTitle}"
                            FontWeight="SemiBold"
                            Margin="0,0,0,10" />
 
@@ -87,85 +87,125 @@
                 <TextBlock Text="Quick Design Presets" FontWeight="SemiBold" />
                 <WrapPanel Margin="0,8,0,14">
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Classic Navy"
                             Background="#E9EEF8"
                             BorderBrush="#93A7C7"
                             Foreground="#122B4D"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="classic"
-                            ToolTip="Balanced corporate style." />
+                            ToolTip="Balanced corporate style.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Classic Navy" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Simple Clean"
                             Background="#F6F6F6"
                             BorderBrush="#B7B7B7"
                             Foreground="#2A2A2A"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="simple"
-                            ToolTip="Most simple print-friendly style." />
+                            ToolTip="Most simple print-friendly style.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Simple Clean" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Royal Blue"
                             Background="#E5F1FF"
                             BorderBrush="#85B2E8"
                             Foreground="#0E3A68"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="royal"
-                            ToolTip="High-contrast clean blue." />
+                            ToolTip="High-contrast clean blue.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Royal Blue" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Emerald"
                             Background="#E6F6EE"
                             BorderBrush="#8FC7AA"
                             Foreground="#146C43"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="emerald"
-                            ToolTip="Fresh green professional style." />
+                            ToolTip="Fresh green professional style.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Emerald" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Mono Gray"
                             Background="#F0F1F2"
                             BorderBrush="#ADB4BC"
                             Foreground="#2C2F33"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="mono"
-                            ToolTip="Minimal monochrome print style." />
+                            ToolTip="Minimal monochrome print style.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Mono Gray" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Warm Ivory"
                             Background="#FFF7EB"
                             BorderBrush="#DDB889"
                             Foreground="#5E442F"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="warm"
-                            ToolTip="Warm paper-like classic tone." />
+                            ToolTip="Warm paper-like classic tone.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Warm Ivory" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Midnight Pro"
                             Background="#E8ECF6"
                             BorderBrush="#8898B6"
                             Foreground="#1B2538"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="midnight"
-                            ToolTip="Deep professional contrast." />
+                            ToolTip="Deep professional contrast.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Midnight Pro" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Sunset Copper"
                             Background="#FFF0EA"
                             BorderBrush="#E4A08D"
                             Foreground="#6C2F1E"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="sunset"
-                            ToolTip="Warm red-brown premium style." />
+                            ToolTip="Warm red-brown premium style.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Sunset Copper" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Arctic Ice"
                             Background="#EDF8FF"
                             BorderBrush="#93C4DD"
                             Foreground="#1B5069"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="arctic"
-                            ToolTip="Light cool modern palette." />
+                            ToolTip="Light cool modern palette.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Arctic Ice" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                     <Button Style="{StaticResource PresetChipButtonStyle}"
-                            Content="Forest Gold"
                             Background="#F1F8EC"
                             BorderBrush="#A5B97A"
                             Foreground="#3E5229"
                             Command="{Binding ApplyPresetCommand}"
                             CommandParameter="forest"
-                            ToolTip="Natural green-gold visual identity." />
+                            ToolTip="Natural green-gold visual identity.">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                            <TextBlock Text="Forest Gold" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </WrapPanel>
 
                 <TextBlock Text="Color Design (HEX: #RRGGBB)"
@@ -455,20 +495,32 @@
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"
                     Margin="0,12,0,0">
-            <Button Content="Reset Defaults"
-                    Style="{StaticResource ToolbarWarningButtonStyle}"
+            <Button Style="{StaticResource ToolbarWarningButtonStyle}"
                     Width="120"
                     Margin="0,0,10,0"
-                    Command="{Binding ResetDefaultsCommand}" />
-            <Button Content="Cancel"
-                    Style="{StaticResource ToolbarSoftButtonStyle}"
+                    Command="{Binding ResetDefaultsCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE777;" />
+                    <TextBlock Text="Reset Defaults" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ToolbarSoftButtonStyle}"
                     Width="90"
                     Margin="0,0,10,0"
-                    Command="{Binding CancelCommand}" />
-            <Button Content="Apply"
-                    Style="{StaticResource ToolbarPrimaryButtonStyle}"
+                    Command="{Binding CancelCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE711;" />
+                    <TextBlock Text="Cancel" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
+            <Button Style="{StaticResource ToolbarPrimaryButtonStyle}"
                     Width="100"
-                    Command="{Binding SaveCommand}" />
+                    Command="{Binding SaveCommand}">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE74E;" />
+                    <TextBlock Text="Apply" VerticalAlignment="Center" />
+                </StackPanel>
+            </Button>
         </StackPanel>
     </Grid>
 </Window>

@@ -1,4 +1,5 @@
 using FluentValidation;
+using POManager.Core.Constants;
 using POManager.Core.Entities;
 
 namespace POManager.Core.Validation;
@@ -15,10 +16,57 @@ public sealed class PurchaseOrderValidator : AbstractValidator<PurchaseOrder>
             .NotEmpty().WithMessage("To is required.")
             .MaximumLength(256);
 
+        RuleFor(x => x.FormCreator)
+            .NotEmpty().WithMessage("Form Creator is required.")
+            .MaximumLength(256);
+
+        RuleFor(x => x.ProductionManager)
+            .NotEmpty().WithMessage("Production Manager is required.")
+            .MaximumLength(256);
+
+        RuleFor(x => x.Manager)
+            .NotEmpty().WithMessage("Manager is required.")
+            .MaximumLength(256);
+
+        RuleFor(x => x.FormStatus)
+            .NotEmpty().WithMessage("Form status is required.")
+            .MaximumLength(32)
+            .Must(PurchaseOrderStatuses.IsValid)
+            .WithMessage("Form status must be either 'In Progress' or 'Completed'.");
+
         RuleFor(x => x.Items)
-            .NotEmpty().WithMessage("At least one item is required.");
+            .NotNull();
+
+        RuleFor(x => x.Items)
+            .Must(HaveUniqueItemNames)
+            .WithMessage("Item name must be unique within the form.");
 
         RuleForEach(x => x.Items).SetValidator(new PurchaseOrderItemValidator());
+    }
+
+    private static bool HaveUniqueItemNames(IReadOnlyCollection<PurchaseOrderItem>? items)
+    {
+        if (items is null || items.Count <= 1)
+        {
+            return true;
+        }
+
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var item in items)
+        {
+            var key = item.ItemName?.Trim();
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                continue;
+            }
+
+            if (!seen.Add(key))
+            {
+                return false;
+            }
+        }
+
+        return true;
     }
 }
 

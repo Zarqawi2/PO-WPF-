@@ -1,5 +1,6 @@
 using System.Windows;
 using System.ComponentModel;
+using System.Windows.Input;
 using POManager.Wpf.ViewModels;
 
 namespace POManager.Wpf.Views;
@@ -41,5 +42,14 @@ public partial class CompanySettingsWindow : Window
         }
 
         base.OnClosing(e);
+    }
+
+    private void AutoBackupPathTextBox_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (viewModel.CopyAutoBackupPathCommand.CanExecute(null))
+        {
+            viewModel.CopyAutoBackupPathCommand.Execute(null);
+            e.Handled = true;
+        }
     }
 }

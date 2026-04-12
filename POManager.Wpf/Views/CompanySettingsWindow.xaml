@@ -21,14 +21,14 @@
         </Style>
 
         <Style x:Key="SettingsSectionTitleStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="19" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSizeXL}" />
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource HeadingTextBrush}" />
             <Setter Property="Margin" Value="0,0,0,10" />
         </Style>
 
         <Style x:Key="SettingsHintTextStyle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSizeSmall}" />
             <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
         </Style>
 
@@ -48,7 +48,7 @@
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="MinWidth" Value="118" />
             <Setter Property="MinHeight" Value="30" />
-            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontSize" Value="{DynamicResource AppFontSize}" />
         </Style>
 
         <Style x:Key="PdfStudioButtonStyle"
@@ -105,6 +105,61 @@
                     <Setter Property="Foreground" Value="White" />
                 </Trigger>
             </Style.Triggers>
+        </Style>
+
+        <Style x:Key="BackupSwitchToggleStyle" TargetType="ToggleButton">
+            <Setter Property="Width" Value="72" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Grid>
+                            <Border x:Name="SwitchTrack"
+                                    CornerRadius="15"
+                                    BorderThickness="1"
+                                    BorderBrush="#9FB2CC"
+                                    Background="#D9E2EE" />
+                            <TextBlock x:Name="SwitchLabel"
+                                       Text="OFF"
+                                       FontSize="11"
+                                       FontWeight="SemiBold"
+                                       Foreground="#5E6F86"
+                                       HorizontalAlignment="Right"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,12,0" />
+                            <Border x:Name="SwitchThumb"
+                                    Width="22"
+                                    Height="22"
+                                    CornerRadius="11"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Margin="4,0,0,0"
+                                    Background="White"
+                                    BorderBrush="#9FB2CC"
+                                    BorderThickness="1" />
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource SuccessGreenBrush}" />
+                                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource SuccessSoftTextBrush}" />
+                                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right" />
+                                <Setter TargetName="SwitchThumb" Property="Margin" Value="0,0,4,0" />
+                                <Setter TargetName="SwitchLabel" Property="Text" Value="ON" />
+                                <Setter TargetName="SwitchLabel" Property="HorizontalAlignment" Value="Left" />
+                                <Setter TargetName="SwitchLabel" Property="Margin" Value="12,0,0,0" />
+                                <Setter TargetName="SwitchLabel" Property="Foreground" Value="White" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="SwitchTrack" Property="Opacity" Value="0.55" />
+                                <Setter TargetName="SwitchLabel" Property="Opacity" Value="0.7" />
+                                <Setter TargetName="SwitchThumb" Property="Opacity" Value="0.7" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="ThemeChipArcticButtonStyle"
@@ -205,12 +260,12 @@
             <DockPanel>
                 <StackPanel DockPanel.Dock="Left">
                     <TextBlock Text="Setting"
-                               FontSize="30"
+                               FontSize="{DynamicResource AppFontSizeHero}"
                                FontWeight="SemiBold"
                                Foreground="{DynamicResource HeadingTextBrush}" />
                     <TextBlock Margin="0,4,0,0"
                                Text="Configure company profile, defaults, logo, and local admin PIN."
-                               FontSize="13"
+                               FontSize="{DynamicResource AppFontSizeMedium}"
                                Foreground="{DynamicResource MutedTextBrush}" />
                 </StackPanel>
 
@@ -221,7 +276,7 @@
                             Background="{DynamicResource InfoSoftBackgroundBrush}"
                             BorderBrush="{DynamicResource InfoSoftBorderBrush}">
                         <TextBlock Text="{Binding SelectedThemeName, StringFormat=Theme: {0}}"
-                                   FontSize="12"
+                                   FontSize="{DynamicResource AppFontSize}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource InfoSoftTextBrush}" />
                     </Border>
@@ -230,9 +285,27 @@
                             BorderBrush="{DynamicResource SuccessSoftBorderBrush}"
                             Margin="0">
                         <TextBlock Text="Live Preview + Save to keep"
-                                   FontSize="12"
+                                   FontSize="{DynamicResource AppFontSize}"
                                    FontWeight="SemiBold"
                                    Foreground="{DynamicResource SuccessSoftTextBrush}" />
+                    </Border>
+                    <Border Style="{StaticResource SettingsPillBorderStyle}"
+                            Background="{DynamicResource NeutralSoftBackgroundBrush}"
+                            BorderBrush="{DynamicResource NeutralSoftBorderBrush}"
+                            Margin="8,0,0,0">
+                        <TextBlock Text="{Binding SelectedFontFamily, StringFormat=Font: {0}}"
+                                   FontSize="{DynamicResource AppFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource NeutralSoftTextBrush}" />
+                    </Border>
+                    <Border Style="{StaticResource SettingsPillBorderStyle}"
+                            Background="{DynamicResource NeutralSoftBackgroundBrush}"
+                            BorderBrush="{DynamicResource NeutralSoftBorderBrush}"
+                            Margin="8,0,0,0">
+                        <TextBlock Text="{Binding SelectedFontSize, StringFormat=Size: {0:0.#}}"
+                                   FontSize="{DynamicResource AppFontSize}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource NeutralSoftTextBrush}" />
                     </Border>
                 </StackPanel>
             </DockPanel>
@@ -249,39 +322,60 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
                 <DockPanel Grid.Row="0">
                     <TextBlock Text="Settings Theme"
                                FontWeight="SemiBold"
-                               FontSize="13"
+                               FontSize="{DynamicResource AppFontSizeMedium}"
                                VerticalAlignment="Center"
                                Foreground="{DynamicResource HeadingTextBrush}"
                                DockPanel.Dock="Left" />
                     <WrapPanel DockPanel.Dock="Right" VerticalAlignment="Center">
-                        <Button Content="Arctic Blue"
-                                Style="{StaticResource ThemeChipArcticButtonStyle}"
+                        <Button Style="{StaticResource ThemeChipArcticButtonStyle}"
                                 Command="{Binding SelectThemeCommand}"
-                                CommandParameter="arctic_blue" />
-                        <Button Content="Emerald Mint"
-                                Style="{StaticResource ThemeChipEmeraldButtonStyle}"
+                                CommandParameter="arctic_blue">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                                <TextBlock Text="Arctic Blue" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ThemeChipEmeraldButtonStyle}"
                                 Command="{Binding SelectThemeCommand}"
-                                CommandParameter="emerald_mint" />
-                        <Button Content="Warm Sand"
-                                Style="{StaticResource ThemeChipWarmButtonStyle}"
+                                CommandParameter="emerald_mint">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                                <TextBlock Text="Emerald Mint" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ThemeChipWarmButtonStyle}"
                                 Margin="0"
                                 Command="{Binding SelectThemeCommand}"
-                                CommandParameter="warm_sand" />
-                        <Button Content="Midnight Slate"
-                                Style="{StaticResource ThemeChipMidnightButtonStyle}"
+                                CommandParameter="warm_sand">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                                <TextBlock Text="Warm Sand" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ThemeChipMidnightButtonStyle}"
                                 Margin="8,0,0,0"
                                 Command="{Binding SelectThemeCommand}"
-                                CommandParameter="midnight_slate" />
-                        <Button Content="Rose Quartz"
-                                Style="{StaticResource ThemeChipRoseButtonStyle}"
+                                CommandParameter="midnight_slate">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                                <TextBlock Text="Midnight Slate" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                        <Button Style="{StaticResource ThemeChipRoseButtonStyle}"
                                 Margin="8,0,0,0"
                                 Command="{Binding SelectThemeCommand}"
-                                CommandParameter="rose_quartz" />
+                                CommandParameter="rose_quartz">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE790;" />
+                                <TextBlock Text="Rose Quartz" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
                     </WrapPanel>
                 </DockPanel>
 
@@ -304,7 +398,7 @@
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource HeadingTextBrush}" />
                             <TextBlock Margin="0,2,0,0"
-                                       FontSize="12"
+                                       FontSize="{DynamicResource AppFontSize}"
                                        Foreground="{DynamicResource MutedTextBrush}"
                                        Text="Design report colors, spacing, and quick presets." />
                         </StackPanel>
@@ -319,14 +413,61 @@
                                 Background="{DynamicResource SuccessSoftBackgroundBrush}">
                             <TextBlock Text="Most simple: Simple Clean"
                                        Foreground="{DynamicResource SuccessSoftTextBrush}"
-                                       FontSize="12"
+                                       FontSize="{DynamicResource AppFontSize}"
                                        FontWeight="SemiBold" />
                         </Border>
 
                         <Button Grid.Column="2"
-                                Content="Open PDF Theme"
                                 Style="{StaticResource PdfStudioButtonStyle}"
-                                Command="{Binding OpenPdfThemeStudioCommand}" />
+                                Command="{Binding OpenPdfThemeStudioCommand}">
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE9D2;" />
+                                <TextBlock Text="Open PDF Theme" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="2"
+                        Margin="0,10,0,0"
+                        Padding="10"
+                        CornerRadius="9"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="1"
+                        Background="{DynamicResource CardBackgroundBrush}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="240" />
+                            <ColumnDefinition Width="120" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center">
+                            <TextBlock Text="App Font"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource HeadingTextBrush}" />
+                            <TextBlock Margin="0,2,0,0"
+                                       FontSize="{DynamicResource AppFontSize}"
+                                       Foreground="{DynamicResource MutedTextBrush}"
+                                       Text="Changes the UI font for all windows and controls." />
+                        </StackPanel>
+
+                        <ComboBox Grid.Column="1"
+                                  Width="220"
+                                  HorizontalAlignment="Right"
+                                  ItemsSource="{Binding FontFamilyOptions}"
+                                  SelectedItem="{Binding SelectedFontFamily, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  IsEditable="False"
+                                  IsTextSearchEnabled="True" />
+
+                        <ComboBox Grid.Column="2"
+                                  Width="100"
+                                  HorizontalAlignment="Right"
+                                  Margin="8,0,0,0"
+                                  ItemsSource="{Binding FontSizeOptions}"
+                                  SelectedItem="{Binding SelectedFontSize, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                  IsEditable="False"
+                                  IsTextSearchEnabled="False" />
                     </Grid>
                 </Border>
             </Grid>
@@ -387,11 +528,15 @@
                                 <TextBlock Text="Lists and Standards"
                                            Style="{StaticResource SettingsSectionTitleStyle}"
                                            DockPanel.Dock="Left" />
-                                <Button Content="Normalize Lists"
-                                        Style="{StaticResource ToolbarInfoButtonStyle}"
+                                <Button Style="{StaticResource ToolbarInfoButtonStyle}"
                                         DockPanel.Dock="Right"
                                         Padding="10,4"
-                                        Command="{Binding NormalizeListsCommand}" />
+                                        Command="{Binding NormalizeListsCommand}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8D1;" />
+                                        <TextBlock Text="Normalize Lists" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </DockPanel>
 
                             <TextBlock Text="Units (comma-separated)" Margin="0,0,0,4" />
@@ -427,16 +572,24 @@
                                          Text="{Binding LogoPath, UpdateSourceTrigger=PropertyChanged}" />
                                 <Button Grid.Column="1"
                                         Margin="8,0,0,0"
-                                        Content="Browse"
                                         Style="{StaticResource ToolbarInfoButtonStyle}"
                                         Padding="10,5"
-                                        Command="{Binding BrowseLogoCommand}" />
+                                        Command="{Binding BrowseLogoCommand}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8B7;" />
+                                        <TextBlock Text="Browse" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                                 <Button Grid.Column="2"
                                         Margin="8,0,0,0"
-                                        Content="Clear"
                                         Style="{StaticResource ToolbarDangerButtonStyle}"
                                         Padding="10,5"
-                                        Command="{Binding ClearLogoCommand}" />
+                                        Command="{Binding ClearLogoCommand}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE74D;" />
+                                        <TextBlock Text="Clear" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </Grid>
 
                             <Border BorderBrush="{DynamicResource SurfaceBorderBrush}"
@@ -466,11 +619,15 @@
                                 <TextBlock Text="Default PO Roles"
                                            Style="{StaticResource SettingsSectionTitleStyle}"
                                            DockPanel.Dock="Left" />
-                                <Button Content="Apply Defaults"
-                                        Style="{StaticResource ToolbarWarningButtonStyle}"
+                                <Button Style="{StaticResource ToolbarWarningButtonStyle}"
                                         DockPanel.Dock="Right"
                                         Padding="10,4"
-                                        Command="{Binding ApplyDefaultsCommand}" />
+                                        Command="{Binding ApplyDefaultsCommand}">
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE777;" />
+                                        <TextBlock Text="Apply Defaults" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
                             </DockPanel>
 
                             <TextBlock Text="Default Form Creator" Margin="0,0,0,4" />
@@ -491,7 +648,7 @@
                                     Background="{DynamicResource DangerRedBrush}"
                                     Margin="0,0,0,12" />
                             <TextBlock Text="Admin PIN (optional)"
-                                       FontSize="18"
+                                       FontSize="{DynamicResource AppFontSizeXL}"
                                        FontWeight="SemiBold"
                                        Foreground="{DynamicResource HeadingTextBrush}"
                                        Margin="0,0,0,10" />
@@ -520,37 +677,112 @@
                 CornerRadius="12"
                 BorderBrush="{DynamicResource SurfaceBorderBrush}"
                 BorderThickness="1"
-                Padding="10"
-                Background="{DynamicResource CardBackgroundBrush}">
-            <DockPanel VerticalAlignment="Center">
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
-                    <TextBlock Text="{Binding StatusMessage}"
-                               Foreground="{Binding StatusBrush}"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"
-                               Margin="0,0,14,0" />
-                </StackPanel>
+                Padding="12"
+                Background="{DynamicResource SubtlePanelBackgroundBrush}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
 
-                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
-                    <Button Content="Backup DB"
-                            Style="{StaticResource SettingsBackupButtonStyle}"
+                <Border Grid.Column="0"
+                        CornerRadius="10"
+                        BorderBrush="{DynamicResource SurfaceBorderBrush}"
+                        BorderThickness="1"
+                        Padding="10"
+                        Background="{DynamicResource CardBackgroundBrush}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="8" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <DockPanel Grid.Row="0" LastChildFill="False">
+                            <TextBlock Text="{Binding StatusMessage}"
+                                       Foreground="{Binding StatusBrush}"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       DockPanel.Dock="Left" />
+                            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                                <TextBlock Text="Auto backup (24h)"
+                                           VerticalAlignment="Center"
+                                           Margin="0,0,10,0"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource HeadingTextBrush}" />
+                                <ToggleButton Style="{StaticResource BackupSwitchToggleStyle}"
+                                              IsChecked="{Binding EnableAutoBackup}"
+                                              VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DockPanel>
+
+                        <TextBlock Grid.Row="2"
+                                   Text="Backup folder"
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   Margin="0,0,0,4" />
+
+                        <DockPanel Grid.Row="3">
+                            <TextBox Width="420"
+                                     IsReadOnly="True"
+                                     Focusable="False"
+                                     Cursor="Hand"
+                                     PreviewMouseLeftButtonDown="AutoBackupPathTextBox_PreviewMouseLeftButtonDown"
+                                     Text="{Binding AutoBackupPath}"
+                                     VerticalContentAlignment="Center"
+                                     ToolTip="Click once to copy backup path" />
+                            <Button Margin="8,0,0,0"
+                                    Style="{StaticResource ToolbarInfoButtonStyle}"
+                                    Padding="10,4"
+                                    Command="{Binding CopyAutoBackupPathCommand}">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE8C8;" />
+                                    <TextBlock Text="Copy Path" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DockPanel>
+                    </Grid>
+                </Border>
+
+                <StackPanel Grid.Column="1"
+                            Orientation="Horizontal"
+                            Margin="12,0,0,0"
+                            VerticalAlignment="Center">
+                    <Button Style="{StaticResource SettingsBackupButtonStyle}"
                             Margin="0,0,10,0"
-                            Command="{Binding BackupDatabaseCommand}" />
-                    <Button Content="Restore DB"
-                            Style="{StaticResource SettingsRestoreButtonStyle}"
+                            Command="{Binding BackupDatabaseCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE898;" />
+                            <TextBlock Text="Backup DB" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource SettingsRestoreButtonStyle}"
                             Margin="0,0,10,0"
-                            Command="{Binding RestoreDatabaseCommand}" />
-                    <Button Content="Cancel"
-                            Style="{StaticResource ToolbarSoftButtonStyle}"
+                            Command="{Binding RestoreDatabaseCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE72D;" />
+                            <TextBlock Text="Restore DB" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarSoftButtonStyle}"
                             Width="110"
                             Margin="0,0,10,0"
-                            Command="{Binding CancelCommand}" />
-                    <Button Content="Save Setting"
-                            Style="{StaticResource ToolbarPrimaryButtonStyle}"
+                            Command="{Binding CancelCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE711;" />
+                            <TextBlock Text="Cancel" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource ToolbarPrimaryButtonStyle}"
                             Width="150"
-                            Command="{Binding SaveCommand}" />
+                            Command="{Binding SaveCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <TextBlock Style="{StaticResource ButtonGlyphIconStyle}" Text="&#xE74E;" />
+                            <TextBlock Text="Save Setting" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
-            </DockPanel>
+            </Grid>
         </Border>
     </Grid>
 </Window>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using POManager.Core.Constants;
 using POManager.Core.Entities;
 
 namespace POManager.Data.Persistence;
@@ -43,6 +44,7 @@ public sealed class POManagerDbContext(DbContextOptions<POManagerDbContext> opti
                 {
                     table.HasCheckConstraint("ck_purchase_orders_form_no_not_empty", "length(trim(form_no)) > 0");
                     table.HasCheckConstraint("ck_purchase_orders_to_name_not_empty", "length(trim(to_name)) > 0");
+                    table.HasCheckConstraint("ck_purchase_orders_form_status_valid", "form_status in ('In Progress', 'Completed')");
                 });
 
             entity.HasKey(x => x.Id);
@@ -58,7 +60,13 @@ public sealed class POManagerDbContext(DbContextOptions<POManagerDbContext> opti
             entity.Property(x => x.PostalCode).HasColumnName("postal_code").HasMaxLength(64).IsRequired();
             entity.Property(x => x.FormCreator).HasColumnName("form_creator").HasMaxLength(256).IsRequired();
             entity.Property(x => x.ProductionManager).HasColumnName("production_manager").HasMaxLength(256).IsRequired();
+            entity.Property(x => x.SecondProductionManager).HasColumnName("second_production_manager").HasMaxLength(256).IsRequired();
             entity.Property(x => x.Manager).HasColumnName("manager").HasMaxLength(256).IsRequired();
+            entity.Property(x => x.FormStatus)
+                .HasColumnName("form_status")
+                .HasMaxLength(32)
+                .HasDefaultValue(PurchaseOrderStatuses.InProgress)
+                .IsRequired();
             entity.Property(x => x.CreatedAtUtc).HasColumnName("created_at").HasColumnType("timestamp with time zone").IsRequired();
             entity.Property(x => x.UpdatedAtUtc).HasColumnName("updated_at").HasColumnType("timestamp with time zone").IsRequired();
 

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Npgsql;
 using POManager.Core.Abstractions;
+using POManager.Core.Constants;
 using POManager.Core.Entities;
 using POManager.Core.Models;
 using POManager.Data.Persistence;
@@ -14,6 +15,63 @@ public sealed class PurchaseOrderService(
     IValidator<PurchaseOrder> validator,
     ILogger<PurchaseOrderService> logger) : IPurchaseOrderService
 {
+    public async Task<string> GenerateNextFormNoAsync(DateOnly date, CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var yearToken = date.ToString("yy");
+        var suffix = "/" + yearToken;
+
+        var existingForYear = await db.PurchaseOrders
+            .AsNoTracking()
+            .Where(x => x.FormNo.EndsWith(suffix))
+            .Select(x => x.FormNo)
+            .ToListAsync(cancellationToken);
+
+        var maxCounter = 0;
+        foreach (var formNo in existingForYear)
+        {
+            if (TryParseAnnualFormNo(formNo, yearToken, out var counter))
+            {
+                maxCounter = Math.Max(maxCounter, counter);
+            }
+        }
+
+        return $"A{maxCounter + 1:00}/{yearToken}";
+    }
+
+    public async Task<string?> GetMostRecentFormNoAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        return await db.PurchaseOrders
+            .AsNoTracking()
+            .OrderByDescending(x => x.UpdatedAtUtc)
+            .Select(x => x.FormNo)
+            .FirstOrDefaultAsync(cancellationToken);
+    }
+
+    public async Task<PurchaseOrder?> GetMostRecentAsync(CancellationToken cancellationToken = default)
+    {
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+
+        var recentOrder = await db.PurchaseOrders
+            .AsNoTracking()
+            .Include(x => x.Items)
+            .OrderByDescending(x => x.UpdatedAtUtc)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (recentOrder is null)
+        {
+            return null;
+        }
+
+        recentOrder.Items = recentOrder.Items
+            .OrderBy(x => x.LineNo)
+            .ToList();
+
+        return recentOrder;
+    }
+
     public async Task<IReadOnlyList<PurchaseOrderListItem>> SearchAsync(string? query, CancellationToken cancellationToken = default)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -24,6 +82,7 @@ public sealed class PurchaseOrderService(
             var term = $"%{query.Trim()}%";
             orders = orders.Where(x =>
                 EF.Functions.ILike(x.FormNo, term) ||
+                EF.Functions.ILike(x.FormStatus, term) ||
                 EF.Functions.ILike(x.ToName, term) ||
                 EF.Functions.ILike(x.CompanyName, term));
         }
@@ -33,6 +92,7 @@ public sealed class PurchaseOrderService(
             .Select(x => new PurchaseOrderListItem(
                 x.Id,
                 x.FormNo,
+                x.FormStatus,
                 x.ToName,
                 x.PoDate,
                 x.CompanyName,
@@ -50,6 +110,30 @@ public sealed class PurchaseOrderService(
             .AsNoTracking()
             .Include(x => x.Items)
             .FirstOrDefaultAsync(x => x.Id == id, cancellationToken);
+
+        if (order is null)
+        {
+            return null;
+        }
+
+        order.Items = order.Items.OrderBy(x => x.LineNo).ToList();
+        return order;
+    }
+
+    public async Task<PurchaseOrder?> GetByFormNoAsync(string formNo, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(formNo))
+        {
+            return null;
+        }
+
+        var normalized = formNo.Trim().ToUpperInvariant();
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var order = await db.PurchaseOrders
+            .AsNoTracking()
+            .Include(x => x.Items)
+            .FirstOrDefaultAsync(x => x.FormNo.ToUpper() == normalized, cancellationToken);
 
         if (order is null)
         {
@@ -147,6 +231,32 @@ public sealed class PurchaseOrderService(
         }
     }
 
+    public async Task<OperationResult> UpdateFormStatusAsync(
+        Guid id,
+        string formStatus,
+        CancellationToken cancellationToken = default)
+    {
+        if (id == Guid.Empty)
+        {
+            return OperationResult.Failure("Invalid purchase order id.");
+        }
+
+        var normalizedStatus = PurchaseOrderStatuses.Normalize(formStatus);
+
+        await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
+        var updatedRows = await db.PurchaseOrders
+            .Where(x => x.Id == id)
+            .ExecuteUpdateAsync(
+                setters => setters
+                    .SetProperty(x => x.FormStatus, normalizedStatus)
+                    .SetProperty(x => x.UpdatedAtUtc, DateTime.UtcNow),
+                cancellationToken);
+
+        return updatedRows == 0
+            ? OperationResult.Failure("Purchase order not found.")
+            : OperationResult.Success("Form status updated.");
+    }
+
     public async Task<OperationResult> DeleteAsync(Guid id, CancellationToken cancellationToken = default)
     {
         await using var db = await dbContextFactory.CreateDbContextAsync(cancellationToken);
@@ -174,7 +284,13 @@ public sealed class PurchaseOrderService(
         order.PostalCode = order.PostalCode.Trim();
         order.FormCreator = order.FormCreator.Trim();
         order.ProductionManager = order.ProductionManager.Trim();
+        order.SecondProductionManager = order.SecondProductionManager.Trim();
         order.Manager = order.Manager.Trim();
+        order.FormStatus = PurchaseOrderStatuses.Normalize(order.FormStatus);
+        if (string.IsNullOrWhiteSpace(order.SecondProductionManager))
+        {
+            order.SecondProductionManager = order.ProductionManager;
+        }
 
         if (order.Id == Guid.Empty || saveAsNew)
         {
@@ -225,7 +341,9 @@ public sealed class PurchaseOrderService(
         existing.PostalCode = incoming.PostalCode;
         existing.FormCreator = incoming.FormCreator;
         existing.ProductionManager = incoming.ProductionManager;
+        existing.SecondProductionManager = incoming.SecondProductionManager;
         existing.Manager = incoming.Manager;
+        existing.FormStatus = PurchaseOrderStatuses.Normalize(incoming.FormStatus);
         existing.UpdatedAtUtc = DateTime.UtcNow;
     }
 
@@ -282,5 +400,46 @@ public sealed class PurchaseOrderService(
                 PlanNumber = source.PlanNumber
             });
         }
+    }
+
+    private static bool TryParseAnnualFormNo(string? formNo, string yearToken, out int counter)
+    {
+        counter = 0;
+        if (string.IsNullOrWhiteSpace(formNo))
+        {
+            return false;
+        }
+
+        var normalized = formNo.Trim().ToUpperInvariant();
+        var expectedSuffix = "/" + yearToken;
+        if (!normalized.EndsWith(expectedSuffix, StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        var slashIndex = normalized.LastIndexOf('/');
+        if (slashIndex <= 1)
+        {
+            return false;
+        }
+
+        var prefix = normalized[..slashIndex];
+        if (!prefix.StartsWith('A'))
+        {
+            return false;
+        }
+
+        var numberPart = prefix[1..];
+        if (numberPart.Length == 0 || numberPart.Any(ch => !char.IsDigit(ch)))
+        {
+            return false;
+        }
+
+        if (!int.TryParse(numberPart, out counter))
+        {
+            return false;
+        }
+
+        return counter > 0;
     }
 }
